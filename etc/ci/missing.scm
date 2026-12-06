@@ -21,10 +21,9 @@
   '("https://ci.guix.gnu.org" "https://bordeaux.guix.gnu.org"))
 
 (define (narinfo-paths cache items)
-  "The items among ITEMS that CACHE has a narinfo for; none if it cannot be
+  "The items among ITEMS that CACHE has a narinfo for, or #f if it cannot be
 reached."
-  (or (false-if-exception (map narinfo-path (lookup-narinfos cache items)))
-      '()))
+  (false-if-exception (map narinfo-path (lookup-narinfos cache items))))
 
 (define (write-lines file lines)
   (call-with-output-file file
@@ -46,10 +45,13 @@ reached."
                       (and (valid-path? store item) item))))
                 (manifest-transitive-entries manifest)))
               (closure (requisites store outputs))
-              (farmed (append-map (lambda (farm) (narinfo-paths farm closure))
-                                  %farms))
+              (answers (filter-map (lambda (farm) (narinfo-paths farm closure))
+                                   %farms))
+              (farmed (if (null? answers)
+                          (error "no build farm answered")
+                          (concatenate answers)))
               (items (lset-difference string=? closure farmed))
-              (cached (narinfo-paths cache items)))
+              (cached (or (narinfo-paths cache items) '())))
          (unless (file-exists? directory) (mkdir directory))
          (write-lines (string-append directory "/items") items)
          (write-lines (string-append directory "/upload")
