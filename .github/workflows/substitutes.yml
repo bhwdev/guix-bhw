@@ -1,0 +1,109 @@
+# Build the channel's packages (etc/manifest.scm) at guix-pull-ready's Guix
+# and this commit, send guix.bhw.name the substitutes Guix's build farms
+# lack, then the channel list it was built at, which the laptop's guix pull
+# follows.  A scheduled run with nothing new to build stops after comparing
+# lists.
+name: substitutes
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: substitutes
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PULL_READY: https://guix-pull-ready.whhone.com/channels.scm?additional_channels=nonguix
+  CACHE: https://guix.bhw.name
+
+jobs:
+  substitutes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Make room for the store
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache /usr/local/share/boost
+          df -h /
+
+      - uses: PromyLOPh/guix-install-action@40615e98e5c16a451aec10fe01c214ed07cbaa77 # v1.6
+        with:
+          pullAfterInstall: false
+          # The action's unit, with this channel's cache first.
+          service-file: |
+            [Unit]
+            Description=Build daemon for GNU Guix
+
+            [Service]
+            ExecStart=/var/guix/profiles/per-user/root/current-guix/bin/guix-daemon --build-users-group=guixbuild --discover=no --substitute-urls='https://guix.bhw.name https://ci.guix.gnu.org https://bordeaux.guix.gnu.org'
+            Environment='GUIX_LOCPATH=/var/guix/profiles/per-user/root/guix-profile/lib/locale' LC_ALL=en_US.utf8
+            OOMPolicy=continue
+            Restart=always
+            TasksMax=8192
+
+            [Install]
+            WantedBy=multi-user.target
+
+      - name: Authorize the cache's key
+        run: sudo guix archive --authorize < etc/signing-key.pub
+
+      - name: Channels
+        id: channels
+        run: |
+          curl -fsS --retry 3 "$PULL_READY" > ready.scm
+          guix repl -- etc/ci/channels.scm ready.scm "$GITHUB_SHA" \
+            channels.scm build-channels.scm
+          cat channels.scm
+          if curl -fsS "$CACHE/channels.scm" | cmp -s - channels.scm; then
+            echo "built=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        id: build
+        if: steps.channels.outputs.built != 'yes'
+        run: |
+          status=0
+          guix time-machine -C build-channels.scm -- \
+            build --no-grafts --keep-going -m etc/manifest.scm || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.channels.outputs.built != 'yes'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+        run: |
+          umask 077
+          keys=$(mktemp -d)
+          cp etc/signing-key.pub "$keys/signing-key.pub"
+          printf '%s\n' "$SIGNING_KEY" > "$keys/signing-key.sec"
+          printf '%s\n' "$UPLOAD_KEY" > "$keys/upload"
+          echo "192.18.153.23 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL5JEf7fY5OSAis3eRjTkwCCa4WRbuUCvYnhd3E8hSa1" \
+            > "$keys/known_hosts"
+          guix time-machine -C build-channels.scm -- \
+            repl -- etc/ci/missing.scm "$CACHE" out
+          # The channel list only once everything in it is built.
+          if [ "${{ steps.build.outputs.status }}" = 0 ]; then
+            channels=channels.scm
+          else
+            channels=
+          fi
+          SIGNING_KEY_PUBLIC=$keys/signing-key.pub \
+          SIGNING_KEY_PRIVATE=$keys/signing-key.sec \
+          UPLOAD_KEY=$keys/upload KNOWN_HOSTS=$keys/known_hosts \
+            etc/ci/publish.sh out $channels
+          rm -rf "$keys"
+
+      - name: Fail if a build failed
+        if: steps.build.outputs.status != '' && steps.build.outputs.status != '0'
+        run: exit 1

@@ -1,0 +1,28 @@
+#+TITLE: guix-bhw
+
+A personal [[https://guix.gnu.org/manual/devel/en/html_node/Channels.html][Guix channel]]: the packages one laptop and one server use
+that neither Guix nor Nonguix has, and a few variants of Guix's (Org 10,
+Emacs with the canvas patch).  None of it is ready for upstreaming as it
+stands, and any of it may change or go.
+
+#+begin_src scheme
+(channel
+  (name 'bhw)
+  (url "https://github.com/bhwdev/guix-bhw")
+  (branch "master")
+  (introduction
+   (make-channel-introduction
+    "62a49256ac515f1c69f1916f0ca0f650271ed0c6"
+    (openpgp-fingerprint
+     "65F6 51E8 3146 3420 D414  BEFD C784 4C0B 25E7 A49F"))))
+#+end_src
+
+Substitutes for x86_64-linux, which this repository's CI builds at the
+Guix commit [[https://whhone.com/posts/guix-pull-ready/][guix-pull-ready]] picks, are at =https://guix.bhw.name=, signed
+with [[file:etc/signing-key.pub][etc/signing-key.pub]].  The channel list CI last built in full is
+=https://guix.bhw.name/channels.scm=, for
+=(downloaded-channels "https://guix.bhw.name/channels.scm")= in
+=~/.config/guix/channels.scm=.
+
+The files here are tangled from a literate configuration that is not
+public.  GPL-3.0-or-later (=COPYING=).

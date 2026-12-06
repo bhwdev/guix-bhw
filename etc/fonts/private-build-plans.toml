@@ -1,0 +1,59 @@
+# [[id:20261126T204837.041544][private-build-plans.toml:1]]
+# Iosevka Term Slab, narrowed: 0.456 em a character, Iosevka's grade 4,
+# instead of 0.5.  Light, Medium and Bold, upright and italic: the weights
+# Emacs's faces use.  No ligatures, no cv/ss features (Emacs uses neither),
+# no glyph names: smaller files, the same glyphs.  The variants tell
+# apart what is easily confused: 7 and Z (and z) crossed, as by hand; l
+# with a tail, against 1, I and |.  0 keeps its slash, 1 its base serif,
+# I its serifs: Term Slab's defaults.
+[buildPlans.IosevkaTermSlabNarrow]
+family = "Iosevka Term Slab Narrow"
+serifs = "slab"
+spacing = "term"
+noCvSs = true
+noLigation = true
+exportGlyphNames = false
+
+[buildPlans.IosevkaTermSlabNarrow.weights.Light]
+shape = 300
+menu  = 300
+css   = 300
+
+[buildPlans.IosevkaTermSlabNarrow.weights.Medium]
+shape = 500
+menu  = 500
+css   = 500
+
+[buildPlans.IosevkaTermSlabNarrow.weights.Bold]
+shape = 700
+menu  = 700
+css   = 700
+
+[buildPlans.IosevkaTermSlabNarrow.widths.Normal]
+shape = 456
+menu  = 5
+css   = "normal"
+
+[buildPlans.IosevkaTermSlabNarrow.slopes.Upright]
+angle = 0
+shape = "upright"
+menu  = "upright"
+css   = "normal"
+
+[buildPlans.IosevkaTermSlabNarrow.slopes.Italic]
+angle = 9.4
+shape = "italic"
+menu  = "italic"
+css   = "italic"
+
+[buildPlans.IosevkaTermSlabNarrow.variants.design]
+seven     = 'straight-serifed-crossbar'
+capital-z = 'straight-serifed-with-horizontal-crossbar'
+
+[buildPlans.IosevkaTermSlabNarrow.variants.upright]
+z = 'straight-serifed-with-horizontal-crossbar'
+l = 'tailed-serifed'
+
+[buildPlans.IosevkaTermSlabNarrow.variants.italic]
+z = 'cursive-with-horizontal-crossbar'
+# private-build-plans.toml:1 ends here
