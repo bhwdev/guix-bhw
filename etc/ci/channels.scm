@@ -6,7 +6,8 @@
 ;; same without Nonguix, which nothing here uses: what CI builds with.
 (use-modules (guix channels)
              (ice-9 match)
-             (ice-9 pretty-print))
+             (ice-9 pretty-print)
+             (srfi srfi-1))
 
 (define bhw
   (channel
