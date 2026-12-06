@@ -1,0 +1,6 @@
+;; [[id:20261206T093026.540517][.guix-authorizations:1]]
+(authorizations
+ (version 0)
+ (("65F6 51E8 3146 3420 D414  BEFD C784 4C0B 25E7 A49F"
+   (name "bhw"))))
+;; .guix-authorizations:1 ends here

@@ -1,0 +1,7 @@
+;; [[id:20261206T093026.541128][.guix-channel:1]]
+(channel
+ (version 0)
+ (directory "modules")
+ (url "https://github.com/bhwdev/guix-bhw")
+ (keyring-reference "keyring"))
+;; .guix-channel:1 ends here
