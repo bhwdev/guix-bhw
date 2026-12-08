@@ -1,9 +1,10 @@
 ;; [[id:20261101T152257.998314][Emacs packages:1]]
 (define-module (bhw packages emacs)
   #:use-module (gnu packages crypto)
-  #:use-module ((gnu packages emacs) #:select (emacs-lucid))
+  #:use-module ((gnu packages emacs) #:select (emacs-next-lucid))
   #:use-module (gnu packages emacs-build)
   #:use-module (gnu packages emacs-xyz)
+  #:use-module ((gnu packages finance) #:select (emacs-ledger-mode))
   #:use-module ((gnu packages pdf) #:select (mupdf))
   #:use-module (gnu packages pkg-config)
   #:use-module (guix packages)
@@ -21,7 +22,9 @@
   #:export (elisp
             fork
             rewriting
+            %emacs
             %emacs-packages-not-in-guix
+            %emacs-packages-from-guix
             %emacs-replacements
             emacs-rewrite))
 
@@ -221,9 +224,8 @@ like one of REPLACEMENTS by it."
 ;; site-lisp/emureader2 is a subtree of github.com/bhwdev/emureader2; this
 ;; builds the module alone, from a commit pushed there, into
 ;; share/emacs/site-lisp/, which the profile's subdirs.el puts on the load
-;; path.  It draws on canvas images, through the canvas patch's
-;; `canvas_data' (emacs-lucid-canvas), which the vendored
-;; render/emacs-module.h declares.
+;; path.  It draws on canvas images, through Emacs 32's `canvas_data'
+;; (%emacs), which the vendored render/emacs-module.h declares.
 (define-public emacs-emureader2-module
   (let* ((commit "d4649f9dd17c378fcc9aae5407708675d343f3ef")
          (version (git-version "0.4.0.2" "0" commit)))
@@ -376,6 +378,44 @@ images, text selection, search.")
         emacs-org-table-widget))
 ;; Packages Guix lacks:1 ends here
 
+;; [[id:20261207T214130.480541][Packages from Guix:1]]
+;; The packages the configuration asks for, from Guix.  embark-consult
+;; and citar-embark ship in emacs-embark and emacs-citar; org is a
+;; replacement.  Documents and notes on them are emureader2's
+;; (emacs/site-lisp/emureader2), whose module is emacs-emureader2-module.
+(define %emacs-packages-from-guix
+  (list emacs-gcmh emacs-keyfreq emacs-helpful emacs-dirvish
+        emacs-puni emacs-vertico
+        emacs-orderless emacs-consult emacs-consult-dir
+        emacs-embark emacs-marginalia emacs-corfu emacs-cape
+        emacs-winum emacs-evil emacs-evil-indent-plus
+        emacs-evil-lion
+        emacs-evil-nerd-commenter emacs-evil-numbers
+        emacs-evil-surround emacs-evil-traces emacs-evil-collection
+        emacs-evil-mc emacs-kirigami emacs-apheleia emacs-tempel
+        emacs-eglot-tempel emacs-dtrt-indent emacs-ws-butler
+        emacs-visual-fill-column emacs-undo-fu-session emacs-vundo
+        emacs-avy emacs-expreg emacs-diredfl emacs-git-link
+        emacs-git-timemachine emacs-git-modes emacs-transient
+        emacs-cond-let emacs-magit emacs-closql emacs-forge emacs-agitjo
+        emacs-ghub emacs-orgit emacs-orgit-forge emacs-jinx
+        emacs-eros emacs-dumb-jump emacs-plz emacs-consult-eglot
+        emacs-macrostep emacs-package-lint emacs-inspector
+        emacs-sly emacs-sly-asdf emacs-sly-stepper
+        emacs-sly-macrostep emacs-bash-completion emacs-csv-mode
+        emacs-cdlatex emacs-markdown-mode emacs-edit-indirect
+        emacs-ledger-mode emacs-citar emacs-parsebib
+        emacs-citeproc emacs-htmlize emacs-toc-org
+        emacs-org-cliplink emacs-org-re-reveal emacs-ob-async
+        emacs-ox-pandoc emacs-org-node emacs-org-contacts
+        emacs-anki-editor emacs-org-transclusion emacs-lexic
+        emacs-webfeeder emacs-org-edna emacs-org-msg
+        emacs-consult-mu emacs-elfeed emacs-elfeed-org
+        emacs-elfeed-tube emacs-transmission
+        emacs-casual emacs-claude-code-ide emacs-guix
+        emacs-geiser emacs-geiser-guile))
+;; Packages from Guix:1 ends here
+
 ;; [[id:20261101T152257.990316][Replacements:1]]
 ;; Org from main, at a pinned commit: the configuration uses
 ;; org-latex-preview, which Org 9 does not have.  Org 10 needs compat,
@@ -411,57 +451,15 @@ images, text selection, search.")
          "6357a1c2d1718778503f7ee0909585094117525b"
          "1dp4ajfd4ikqdr2lkmjijw431d3hi07izaw54fn5zw8mp9dk225y")))
 
-;; The canvas image type (bug#80281), part of Emacs 32, as its authors'
-;; patch for Emacs 31: an image with a pixel buffer that a dynamic module
-;; writes into (`canvas_data') and `canvas-refresh' redraws, with no new
-;; image object per frame.  emureader2 draws its pages on canvases.  The
-;; patch's etc/NEWS hunk was written against a later NEWS than 31.1's and
-;; is all that fails to apply; the announcement is all it adds, so it is
-;; dropped.
-(define emacs-canvas-patch
-  (origin
-    (method url-fetch)
-    (uri (string-append "https://raw.githubusercontent.com/minad/"
-                        "emacs-canvas-patch/"
-                        "0e434de1ee80c951ee27045117c8ddadb370c832"
-                        "/canvas-31.patch"))
-    (file-name "emacs-canvas-31.patch")
-    (sha256 (base32 "07n8j5nckcqn1c6jgk990ja43qbrx05z7x2y6r5jnjy28cnrn4i7"))))
-
-;; Guix's emacs-lucid with canvas images, and without two test files.
-;; test/lisp/eshell/eshell-tests-unload.el, until Guix skips it, segfaults
-;; the build, here and on Cuirass (since 2026-08), so Guix has no
-;; substitute.  Eshell unloads its core modules from a timer running
-;; `eshell-unload-modules', native code in esh-module.eln, which unloads
-;; esh-module itself; a GC before it returns frees and dlcloses that .eln,
-;; and Emacs returns into unmapped memory.  Only unloading Eshell does that.
-;; test/src/emacs-module-tests.el, deleted as Debian does, hangs the build
-;; now and then (bug#50902): its module--test-assertions--* tests each run
-;; an Emacs that aborts, and on 2026-11-26 the run went silent right after
-;; the four aborts until the daemon killed it an hour later.  The file
-;; holds the canvas patch's own tests (mod-test-canvas/*) as well: the
-;; build tests the patch no more.
-(define-public emacs-lucid-canvas
-  (hidden-package
-   (package/inherit emacs-lucid
-     (arguments
-      (substitute-keyword-arguments (package-arguments emacs-lucid)
-        ((#:phases phases)
-         #~(modify-phases #$phases
-             (add-after 'unpack 'apply-canvas-patch
-               (lambda _
-                 (invoke "sh" "-c"
-                         (string-append
-                          "awk '/^diff --git /{skip = ($3 == \"a/etc/NEWS\")}"
-                          " !skip' " #$emacs-canvas-patch " > canvas.patch"))
-                 (invoke "patch" "-p1" "--no-backup-if-mismatch"
-                         "-i" "canvas.patch")
-                 (delete-file "canvas.patch")))
-             (add-before 'check 'delete-unreliable-tests
-               (lambda _
-                 (for-each delete-file
-                           '("test/lisp/eshell/eshell-tests-unload.el"
-                             "test/src/emacs-module-tests.el")))))))))))
+;; The Emacs the configuration runs: Guix's emacs-next-lucid, a snapshot of
+;; Emacs master (32.0.50) with the Lucid toolkit, under which, unlike GTK's,
+;; Emacs outlives the X display it has frames on (WSLg's, when it goes).
+;; It has canvas images (bug#80281, Emacs 32): an image with a pixel buffer
+;; that a dynamic module writes into (`canvas_data') and `canvas-refresh'
+;; redraws, which emureader2 draws its pages on.  Its own Lisp is native
+;; code, compiled as it is built (--with-native-compilation=aot); so is
+;; every Emacs package's, by it (emacs-rewrite).
+(define %emacs emacs-next-lucid)
 
 ;; Each replacement, with Org 10 inside it as well (neither has Org among
 ;; its inputs).
@@ -469,8 +467,85 @@ images, text selection, search.")
   (list emacs-org-10
         emacs-web-server-next))
 
-;; Applied to every Emacs package, so that one propagating the original of
-;; a replacement gets the replacement instead of conflicting with it in
-;; the profile.
-(define emacs-rewrite (rewriting %emacs-replacements))
+;; P, whose own build compiles the Emacs Lisp it installs but to byte code
+;; only (mu's mu4e, emacs-guix: Makefiles, not emacs-build-system), with
+;; that Lisp compiled to native code as well, by the Emacs among its inputs.
+;; Each file with a .elc, the files `load' swaps for a .eln, in each
+;; directory of share/emacs/site-lisp/: the load path has that directory,
+;; so Emacs looks for FILE.eln, in lib/emacs/native-site-lisp/ under its
+;; `comp-native-version-dir'.
+(define (with-native-lisp p)
+  (package/inherit p
+    (arguments
+     (substitute-keyword-arguments (package-arguments p)
+       ((#:phases phases #~%standard-phases)
+        #~(modify-phases #$phases
+            (add-after 'install 'compile-lisp-natively
+              (lambda* (#:key outputs #:allow-other-keys)
+                (setenv "HOME" (getcwd))
+                (invoke
+                 "emacs" "--batch" "-Q" "--eval"
+                 (format
+                  #f "~s"
+                  `(let* ((out ,(assoc-ref outputs "out"))
+                          (site (expand-file-name "share/emacs/site-lisp/" out))
+                          (eln (expand-file-name
+                                comp-native-version-dir
+                                (expand-file-name "lib/emacs/native-site-lisp/"
+                                                  out)))
+                          (dirs (seq-filter (function file-directory-p)
+                                            (directory-files site t "\\`[^.]"))))
+                     (setq load-path (append dirs load-path))
+                     ;; The inputs' Lisp, in subdirectories of their site-lisp.
+                     (dolist (dir (copy-sequence load-path))
+                       (when (file-directory-p dir)
+                         (let ((default-directory dir))
+                           (normal-top-level-add-subdirs-to-load-path))))
+                     (make-directory eln t)
+                     (dolist (dir dirs)
+                       (dolist (file (directory-files dir t "\\.el\\'"))
+                         (when (file-exists-p (concat file "c"))
+                           (message "Compiling %s natively" file)
+                           (native-compile
+                            file
+                            (expand-file-name
+                             (concat (file-name-base file) ".eln")
+                             eln))))))))))))))))
+
+;; P without its tests, which fail under %emacs (Emacs 32) on what the
+;; test expects of Emacs 31, not on the package: flycheck's spec of
+;; `flycheck-eglot--convert-diagnostic' gets Eglot's message as "  raw",
+;; not "raw"; el-mock's `preserve-stacktrace' finds a closure in the frame
+;; where the symbol was (2026-12-07, Emacs at 2b02641).
+(define (without-tests p)
+  (package/inherit p
+    (arguments
+     (substitute-keyword-arguments (package-arguments p)
+       ((#:tests? _ #t) #f)))))
+
+;; Guix compiles Emacs packages with emacs-minimal, which has no native
+;; compilation, or with emacs or emacs-no-x, whose native code no other
+;; Emacs loads: each looks for it under its own `comp-native-version-dir'.
+;; Compiled by %emacs instead, as the Guix manual's
+;; --with-input=emacs-minimal=emacs would, every package's Lisp is native
+;; code that %emacs loads.
+(define %emacs-compilers '("emacs-minimal" "emacs" "emacs-no-x"))
+
+;; Applied to every Emacs package: the replacements, so that one
+;; propagating the original of a replacement gets the replacement instead
+;; of conflicting with it in the profile; mu and emacs-guix with their
+;; native code, two packages without tests; then %emacs as the compiler
+;; throughout.  Each package this
+;; changes has no substitute on Guix's farms, so CI builds it
+;; ((bhw substitutes)).
+(define emacs-rewrite
+  (compose (package-input-rewriting/spec
+            (map (lambda (name) (cons name (const %emacs)))
+                 %emacs-compilers))
+           (package-input-rewriting/spec
+            `(("mu" . ,with-native-lisp)
+              ("emacs-guix" . ,with-native-lisp)
+              ("emacs-flycheck" . ,without-tests)
+              ("emacs-el-mock" . ,without-tests)))
+           (rewriting %emacs-replacements)))
 ;; Replacements:1 ends here

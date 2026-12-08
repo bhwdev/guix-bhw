@@ -1,18 +1,23 @@
 ;; [[id:20261101T152257.928839][Emacs packages tests:1]]
 (use-modules (srfi srfi-1)
+             (srfi srfi-26)
              (srfi srfi-64)
+             (ice-9 ftw)
              (ice-9 match)
              (guix packages)
              ((guix build utils) #:select (find-files))
              ((gnu packages emacs-xyz)
-              #:select (emacs-claude-code-ide emacs-modus-themes))
+              #:select (emacs-citar emacs-claude-code-ide emacs-guix
+                        emacs-modus-themes emacs-vertico emacs-webfeeder))
+             ((gnu packages mail) #:select (mu))
              (tests helpers)
              (bhw packages emacs))
 
 (test-begin "packages-emacs")
 
 (test-equal "Org reports 10.0-pre" "10.0-pre"
-  (let* ((files (find-files (built emacs-org-10) "^org-version\\.el$"))
+  (let* ((files (find-files (built (emacs-rewrite emacs-org-10))
+                            "^org-version\\.el$"))
          (text (file-text (car files))))
     (and (string-contains text "\"10.0-pre\"") "10.0-pre")))
 
@@ -32,8 +37,9 @@
                                "/emureader2-dyn.so")))
 
 (define (lisp-directory package main)
-  "The directory holding MAIN, a file name, in PACKAGE's build."
-  (dirname (car (find-files (built package)
+  "The directory holding MAIN, a file name, in the build of PACKAGE as Home
+installs it (emacs-rewrite)."
+  (dirname (car (find-files (built (emacs-rewrite package))
                             (lambda (file stat)
                               (string=? (basename file) main))))))
 
@@ -74,11 +80,15 @@
          (string-contains (file-text (string-append dir "/exc-autoloads.el"))
                           "exc-xlsx-find-file"))))
 
+(define %rewritten
+  ;; Every Emacs package as Home installs it, what CI builds.
+  (map emacs-rewrite
+       (append %emacs-replacements %emacs-packages-not-in-guix
+               %emacs-packages-from-guix)))
+
 (test-assert "every package lowers"
-  (all-lower?
-   (append %emacs-replacements
-           (map emacs-rewrite %emacs-packages-not-in-guix)
-           (list emacs-textui emacs-sodium emacs-lucid-canvas))))
+  (all-lower? (append %rewritten
+                      (map emacs-rewrite (list emacs-textui emacs-sodium)))))
 
 ;; ghostel's Lisp is in lisp/ upstream, installed flat.
 (test-assert "ghostel's and better-jumper's commands are autoloaded"
@@ -104,7 +114,49 @@
 ;; Same name and version as Guix's, so out of name lookups.
 (test-assert "the variants of Guix packages are hidden"
   (every (lambda (p) (assoc-ref (package-properties p) 'hidden?))
-         (list emacs-org-10 emacs-web-server-next emacs-lucid-canvas)))
+         (list emacs-org-10 emacs-web-server-next)))
+
+;; Guix compiles Emacs packages with emacs-minimal (no native compilation),
+;; emacs or emacs-no-x; %emacs loads none of their native code.
+(test-equal "every Emacs package is compiled by %emacs" '()
+  (let ((compilers '("emacs-minimal" "emacs" "emacs-no-x")))
+    (filter-map (lambda (p)
+                  (and (any (match-lambda
+                              ((_ (? package? d) . _)
+                               (member (package-name d) compilers))
+                              (_ #f))
+                            (bag-direct-inputs (package->bag p)))
+                       (package-full-name p)))
+                (package-closure %rewritten))))
+
+(define emacs-native-version-dir
+  ;; %emacs's `comp-native-version-dir': where it looks for each .eln,
+  ;; under lib/emacs/native-site-lisp/ for a package's.
+  (let ((native-lisp (car (find-files (built %emacs) "^native-lisp$"
+                                      #:directories? #t))))
+    (car (scandir native-lisp (negate (cut member <> '("." "..")))))))
+
+(define (native-files package)
+  "The .eln files of PACKAGE as Home installs it, where %emacs looks."
+  (let ((dir (string-append (built (emacs-rewrite package))
+                            "/lib/emacs/native-site-lisp/"
+                            emacs-native-version-dir)))
+    (if (file-exists? dir)
+        (map basename (find-files dir "\\.eln$"))
+        '())))
+
+;; vertico was compiled by emacs-minimal, webfeeder by emacs, citar by
+;; emacs-no-x; Org 10 is a replacement; mu4e and emacs-guix are compiled by
+;; their own builds (with-native-lisp).
+(test-assert "each package's Lisp is native code where %emacs looks"
+  (every (match-lambda
+           ((package eln) (member eln (native-files package))))
+         (list (list emacs-vertico "vertico.eln")
+               (list emacs-webfeeder "webfeeder.eln")
+               (list emacs-citar "citar.eln")
+               (list emacs-org-10 "org.eln")
+               (list mu "mu4e.eln")
+               (list emacs-guix "guix.eln"))))
 
 (exit-with-results "packages-emacs")
 ;; Emacs packages tests:1 ends here

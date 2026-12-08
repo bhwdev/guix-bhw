@@ -2,7 +2,8 @@
 
 A personal [[https://guix.gnu.org/manual/devel/en/html_node/Channels.html][Guix channel]]: the packages one laptop and one server use
 that neither Guix nor Nonguix has, and a few variants of Guix's (Org 10,
-Emacs with the canvas patch).  None of it is ready for upstreaming as it
+Emacs packages compiled to native code by Guix's Emacs 32 snapshot).  None
+of it is ready for upstreaming as it
 stands, and any of it may change or go.
 
 #+begin_src scheme
