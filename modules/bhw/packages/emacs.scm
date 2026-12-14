@@ -130,12 +130,6 @@ like one of REPLACEMENTS by it."
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
 
-(define-public emacs-better-jumper
-  (elisp "better-jumper" "1.0.1" "gilbertw1/better-jumper"
-         "b1bf7a3c8cb820d942a0305e0e6412ef369f819c"
-         "0cq99w9lpd9sg7hb6i9r6qirq626xcgzyjbk438h8qrjgm3xigh4"
-         #:synopsis "Configurable jump list"))
-
 (define-public emacs-sly-overlay
   (elisp "sly-overlay" "1.0.1" "fosskers/sly-overlay"
          "345b554ad005421b447b2e64c34314ee79f5f8b9"
@@ -367,7 +361,6 @@ images, text selection, search.")
 (define %emacs-packages-not-in-guix
   (list emacs-ghostel
         emacs-evil-ghostel
-        emacs-better-jumper
         emacs-sly-overlay
         emacs-citar-org-node
         emacs-biome

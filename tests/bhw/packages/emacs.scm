@@ -91,17 +91,11 @@ installs it (emacs-rewrite)."
                       (map emacs-rewrite (list emacs-textui emacs-sodium)))))
 
 ;; ghostel's Lisp is in lisp/ upstream, installed flat.
-(test-assert "ghostel's and better-jumper's commands are autoloaded"
-  (every (match-lambda
-           ((package main command)
-            (let ((dir (lisp-directory package main)))
-              (string-contains
-               (file-text (string-append dir "/" (basename main ".el")
-                                         "-autoloads.el"))
-               command))))
-         (list (list emacs-ghostel "ghostel.el" "(autoload 'ghostel ")
-               (list emacs-better-jumper "better-jumper.el"
-                     "better-jumper-mode"))))
+(test-assert "ghostel's commands are autoloaded"
+  (string-contains
+   (file-text (string-append (lisp-directory emacs-ghostel "ghostel.el")
+                             "/ghostel-autoloads.el"))
+   "(autoload 'ghostel "))
 
 (test-assert "ghostel's etc/ is beside its Lisp"
   (file-exists? (string-append (lisp-directory emacs-ghostel "ghostel.el")
