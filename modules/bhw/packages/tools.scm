@@ -6,6 +6,7 @@
   #:use-module ((gnu packages bash) #:select (bash-minimal))
   #:use-module ((gnu packages compression) #:select (unzip zlib))
   #:use-module ((gnu packages elf) #:select (patchelf))
+  #:use-module ((gnu packages haskell-xyz) #:select (ghc-pandoc pandoc))
   #:use-module ((gnu packages sqlite) #:select (sqlite))
   #:use-module (guix packages)
   #:use-module (guix download)
@@ -167,3 +168,64 @@ binary.")
     (description "sqlite-vec's loadable extension, as vec0.so.")
     (license (list license:expat license:asl2.0))))
 ;; Tools:1 ends here
+
+;; [[id:20261101T152257.988693][Tools:2]]
+;; Guix's pandoc without GHC in its closure, the executable copied with the
+;; store names of GHC libraries in it blanked, the library's data files
+;; beside it.
+(define-public pandoc-slim
+  (hidden-package
+   (package
+     (inherit pandoc)
+     (source #f)
+     (build-system trivial-build-system)
+     (arguments
+      (list
+       #:modules '((guix build utils))
+       #:builder
+       #~(begin
+           (use-modules (guix build utils) (ice-9 iconv)
+                        ((rnrs io ports)
+                         #:select (get-bytevector-all put-bytevector)))
+           (define store (string-append (%store-directory) "/"))
+           (define (blank-ghc-names! text)
+             ;; Each /gnu/store/HASH-ghc-... in TEXT, its hash made e's,
+             ;; the length kept.
+             (let loop ((start 0))
+               (let ((i (string-contains text "-ghc-" start)))
+                 (when i
+                   (let ((from (- i 32 (string-length store))))
+                     (when (and (>= from 0)
+                                (string=? store (substring text from (- i 32))))
+                       (substring-fill! text (- i 32) i #\e)))
+                   (loop (+ i 5))))))
+           (let* ((data (dirname (dirname (car (find-files #$ghc-pandoc
+                                                           "^abbreviations$")))))
+                  (datadir (string-append #$output "/share/pandoc"))
+                  (bin (string-append #$output "/bin/pandoc"))
+                  ;; Latin-1, one character a byte: string-contains is C.
+                  (text (bytevector->string
+                         (call-with-input-file
+                             (string-append #$pandoc "/bin/pandoc")
+                           get-bytevector-all #:binary #t)
+                         "ISO-8859-1")))
+             (blank-ghc-names! text)
+             (mkdir-p (dirname bin))
+             (call-with-output-file bin
+               (lambda (port)
+                 (put-bytevector port (string->bytevector text "ISO-8859-1")))
+               #:binary #t)
+             (chmod bin #o755)
+             (copy-recursively data datadir)
+             (for-each (lambda (dir)
+                         (copy-recursively (string-append #$pandoc "/" dir)
+                                           (string-append #$output "/" dir)))
+                       '("etc" "share/man"))
+             (wrap-program bin
+               #:sh (string-append #$bash-minimal "/bin/bash")
+               `("pandoc_datadir" = (,datadir)))))))
+     (inputs (list bash-minimal ghc-pandoc pandoc))
+     (native-inputs '())
+     (propagated-inputs '())
+     (synopsis "Pandoc, without GHC in its closure"))))
+;; Tools:2 ends here

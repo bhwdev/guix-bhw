@@ -4,6 +4,7 @@
   #:use-module ((gnu packages emacs) #:select (emacs-next-lucid))
   #:use-module (gnu packages emacs-build)
   #:use-module (gnu packages emacs-xyz)
+  #:use-module ((gnu packages finance) #:select (emacs-hledger-mode))
   #:use-module ((gnu packages pdf) #:select (mupdf))
   #:use-module (gnu packages pkg-config)
   #:use-module (guix packages)
@@ -383,7 +384,6 @@ images, text selection, search.")
         emacs-orderless emacs-consult
         emacs-embark emacs-marginalia emacs-corfu emacs-cape
         emacs-winum emacs-evil
-        emacs-evil-lion
         emacs-evil-nerd-commenter emacs-evil-numbers
         emacs-evil-traces emacs-evil-collection
         emacs-evil-mc emacs-apheleia emacs-tempel
@@ -398,7 +398,7 @@ images, text selection, search.")
         emacs-sly emacs-sly-asdf emacs-sly-stepper
         emacs-sly-macrostep emacs-csv-mode
         emacs-cdlatex emacs-markdown-mode emacs-edit-indirect
-        emacs-citar emacs-parsebib
+        emacs-hledger-mode emacs-citar emacs-parsebib
         emacs-citeproc emacs-htmlize
         emacs-org-cliplink emacs-org-re-reveal emacs-ob-async
         emacs-ox-pandoc emacs-org-node emacs-org-contacts

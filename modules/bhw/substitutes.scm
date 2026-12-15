@@ -20,5 +20,5 @@
           (list emacs-emureader2-module
                 font-iosevka-term-slab-narrow
                 cl-mcp-stdio
-                uv-with-libraries ty deno sqlite-vec)))
+                uv-with-libraries ty deno sqlite-vec pandoc-slim)))
 ;; Manifest:1 ends here
