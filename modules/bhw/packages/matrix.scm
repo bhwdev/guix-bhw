@@ -73,11 +73,11 @@ conduwuit, from its static release binary.")))
 
 ;; [[id:20261101T152258.456427][LiveKit:1]]
 (define livekit-server
-  (let ((version "1.13.11"))
+  (let ((version "1.14.0"))
     (release-binary
      "livekit-server" version "livekit/livekit"
      (string-append "livekit_" version "_linux_arm64.tar.gz")
-     "1dih10y3hf1dnmcw09931gs0g00sp6xz33vzcz8pjg3b3l4wxxia"
+     "1i8895yfy0340jv160ywwjmrng3x5ls13i7553ldkr5yzza8z4rh"
      #:license-file? #t
      #:home-page "https://livekit.io"
      #:synopsis "WebRTC selective forwarding unit"

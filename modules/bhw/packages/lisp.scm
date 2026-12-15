@@ -4,8 +4,9 @@
   #:use-module ((gnu packages lisp) #:select (sbcl))
   #:use-module ((gnu packages lisp-check) #:select (sbcl-rove))
   #:use-module ((gnu packages lisp-xyz)
-                #:select (sbcl-alexandria sbcl-bordeaux-threads sbcl-cl-ppcre
-                          sbcl-eclector sbcl-hunchentoot sbcl-named-readtables
+                #:select (sbcl-alexandria sbcl-bordeaux-threads sbcl-chunga
+                          sbcl-cl-ppcre sbcl-eclector sbcl-flexi-streams
+                          sbcl-hunchentoot sbcl-ironclad sbcl-named-readtables
                           sbcl-quri sbcl-usocket sbcl-yason))
   #:use-module (guix packages)
   #:use-module (guix gexp)
@@ -21,8 +22,8 @@
 
 ;; [[id:20261101T152257.984514][Lisp:2]]
 (define sbcl-rove-for-cl-mcp
-  (let ((commit "1a4474901e7ab49e8184241dd88e74c95233195a")
-        (revision "2"))
+  (let ((commit "d87afee5dad0a869366904e126687723abd2a530")
+        (revision "3"))
     (package
       (inherit sbcl-rove)
       ;; Out of name lookups, which would pick it over Guix's Rove.
@@ -36,18 +37,18 @@
                (commit commit)))
          (file-name (git-file-name "cl-rove" version))
          (sha256
-          (base32 "0g2f2479066gl6h238lnak5ypa06faykzwj8q9w56kqq79429hcr"))))
+          (base32 "0fc40ryr1knbma1jcfpmb9dh8fnr20ymnzlhlzhg85afal5af2lw"))))
       (arguments
        (list #:asd-systems ''("rove" "rove/reporter/none"))))))
 ;; Lisp:2 ends here
 
 ;; [[id:20261101T152257.984514][Lisp:3]]
 (define sbcl-cl-mcp
-  (let ((commit "a01471de4736aebf268fb01dbf4af77f59c9704d")
+  (let ((commit "a27057dcfc3030fe1bd42c5682e2a1d2cfee0881")
         (revision "0"))
     (package
       (name "sbcl-cl-mcp")
-      (version (git-version "3.3.0" revision commit))
+      (version (git-version "4.0.0" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -56,15 +57,32 @@
                (commit commit)))
          (file-name (git-file-name "cl-mcp" version))
          (sha256
-          (base32 "05b5vfb03h4zdilkdx7lmpl73dr7dcfg9grnqr1qxg6sl5wscxs2"))))
+          (base32 "1rbf3c0qpig5marg1hjqxhh4ijrvr5khysq489aqjkc00ny9qvsn"))))
       (build-system asdf-build-system/sbcl)
+      ;; The parent finds its workers' bootstrap script and source
+      ;; directory through ASDF in each thread that spawns one, and two
+      ;; spawn at once (the warm-up worker, then the first request's):
+      ;; ASDF, not thread-safe, then reloads cl-mcp.asd in both, and one
+      ;; spawn fails ("Error while trying to load definition for system
+      ;; cl-mcp", "no applicable method").  Both are found once instead, as
+      ;; the system loads.
       (arguments
-       (list #:asd-systems ''("cl-mcp" "cl-mcp/src/worker/main")
-             #:tests? #f))
+       (list #:asd-systems ''("cl-mcp" "cl-mcp/worker")
+             #:tests? #f
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'unpack 'locate-system-once
+                   (lambda _
+                     (substitute* "src/worker-client.lisp"
+                       (("\\(asdf:system-(relative-pathname|source-directory) :cl-mcp[^)]*\\)"
+                         all)
+                        (string-append "(load-time-value " all ")"))))))))
+      ;; Coalton's support is an extension, loaded only when enabled: not
+      ;; among them.
       (inputs
-       (list sbcl-alexandria sbcl-bordeaux-threads sbcl-cl-ppcre sbcl-eclector
-             sbcl-hunchentoot sbcl-named-readtables sbcl-quri sbcl-usocket
-             sbcl-yason))
+       (list sbcl-alexandria sbcl-bordeaux-threads sbcl-chunga sbcl-cl-ppcre
+             sbcl-eclector sbcl-flexi-streams sbcl-hunchentoot sbcl-ironclad
+             sbcl-named-readtables sbcl-quri sbcl-usocket sbcl-yason))
       (home-page "https://github.com/cl-ai-project/cl-mcp")
       (synopsis "Model Context Protocol server for Common Lisp")
       (description "cl-mcp exposes a Common Lisp image to AI agents over the

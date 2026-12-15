@@ -4,7 +4,6 @@
   #:use-module ((gnu packages emacs) #:select (emacs-next-lucid))
   #:use-module (gnu packages emacs-build)
   #:use-module (gnu packages emacs-xyz)
-  #:use-module ((gnu packages finance) #:select (emacs-ledger-mode))
   #:use-module ((gnu packages pdf) #:select (mupdf))
   #:use-module (gnu packages pkg-config)
   #:use-module (guix packages)
@@ -114,8 +113,8 @@ like one of REPLACEMENTS by it."
 ;; user's, from PATH: it is skipped, as MELPA's build has none.
 (define-public emacs-ghostel
   (elisp "ghostel" "0.68.0" "dakra/ghostel"
-         "71f17de750e52e89f2182937c60f02096f4858ac"
-         "0p8c8fvjz8cszhcjbzj02fr43gycb8l5dzjj61nxg65m214gww8c"
+         "a9f353b53783b040b80c7096239f1088fb942c81"
+         "0lmbbyfn1k281fjq5krjz1kkvlqsqf1mgfrx58v49q76dv37qm98"
          #:inputs (list emacs-compat)
          #:phases #~(modify-phases #$(flattening "lisp")
                       (delete 'patch-el-files))
@@ -124,8 +123,8 @@ like one of REPLACEMENTS by it."
 
 (define-public emacs-evil-ghostel
   (elisp "evil-ghostel" "0.68.0" "dakra/ghostel"
-         "71f17de750e52e89f2182937c60f02096f4858ac"
-         "0p8c8fvjz8cszhcjbzj02fr43gycb8l5dzjj61nxg65m214gww8c"
+         "a9f353b53783b040b80c7096239f1088fb942c81"
+         "0lmbbyfn1k281fjq5krjz1kkvlqsqf1mgfrx58v49q76dv37qm98"
          #:inputs (list emacs-evil emacs-ghostel)
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
@@ -275,27 +274,29 @@ images, text selection, search.")
          #:inputs (list emacs-modus-themes)
          #:synopsis "Sensory-safe themes for autism and neurodivergence"))
 
-;; ETAF, the three libraries exc.el draws its grid with.
+;; ETAF, the three libraries exc.el draws its grid with: packages/NAME of
+;; github.com/emacs-taf/etaf, into which ecss's and ebox's own repositories
+;; were merged (2026-11-28, archived since).
+(define %etaf-commit "c0da865bdb38df6176e7cb25e0b33e75b4fe8403")
+(define %etaf-hash "09y4x90ljvp5qkwd75pxvjlr53gacnr0fby31d95f6av1cvwbfap")
+
 (define-public emacs-ecss
-  (elisp "ecss" "0.1.3" "emacs-taf/ecss"
-         "c1872baffdae79ca2f6b6de84fa231c4cbf08ddd"
-         "14k195pxqqysmwqx6rqp84s3d4wwyn4mbd575xx7sg3x4j9mnkr1"
+  (elisp "ecss" "0.1.5" "emacs-taf/etaf" %etaf-commit %etaf-hash
+         #:lisp-directory "packages/ecss"
          #:phases (flattening "lisp")
          #:synopsis "CSS selectors and cascade over Lisp data"))
 
 (define-public emacs-ebox
-  (elisp "ebox" "3.1.9" "emacs-taf/ebox"
-         "7a2eb7a3d4d8a13f3f1ae23e0749b602c7a1954b"
-         "0da9gh2968kwyx4mxs204blnz6skj6cd1mc9qi58dc8rqmjf1b2k"
+  (elisp "ebox" "3.1.19" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:inputs (list emacs-ecss)
+         #:lisp-directory "packages/ebox"
          #:phases (flattening "lisp")
          #:synopsis "Pixel-exact box model renderer"))
 
 (define-public emacs-etaf
-  (elisp "etaf" "0.3.14" "emacs-taf/etaf"
-         "38153df521039cbaf287e2288cba8074053cb9ed"
-         "107ibfbrsrlx7r7fr46qczixv44agzr0j3n96lkhn3sj8xzn5f52"
+  (elisp "etaf" "0.3.25" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:inputs (list emacs-ebox emacs-ecss)
+         #:lisp-directory "packages/etaf"
          #:phases (flattening "lisp")
          #:synopsis "Text application framework"))
 
@@ -353,8 +354,8 @@ images, text selection, search.")
 
 (define-public emacs-org-table-widget
   (elisp "org-table-widget" "0.3.1" "yibie/org-table-widget"
-         "9dc95fd19ed06642ed34849d2bfa7323809633f7"
-         "0ydl13zgja6c6mjxy6ay52yqyfx3vfwalsczpv7imwqj73922l4f"
+         "f18d93761924c4cbd4e91e1d6bd7058fa866e3b1"
+         "0gnicb50lxv1wi63l8hd6lxi79k08g5gmv0l4c0dkimcpkim26ap"
          #:inputs (list emacs-textui)
          #:synopsis "Widgets for Org tables"))
 
@@ -379,26 +380,26 @@ images, text selection, search.")
 (define %emacs-packages-from-guix
   (list emacs-gcmh emacs-keyfreq emacs-helpful emacs-dirvish
         emacs-puni emacs-vertico
-        emacs-orderless emacs-consult emacs-consult-dir
+        emacs-orderless emacs-consult
         emacs-embark emacs-marginalia emacs-corfu emacs-cape
-        emacs-winum emacs-evil emacs-evil-indent-plus
+        emacs-winum emacs-evil
         emacs-evil-lion
         emacs-evil-nerd-commenter emacs-evil-numbers
-        emacs-evil-surround emacs-evil-traces emacs-evil-collection
-        emacs-evil-mc emacs-kirigami emacs-apheleia emacs-tempel
+        emacs-evil-traces emacs-evil-collection
+        emacs-evil-mc emacs-apheleia emacs-tempel
         emacs-eglot-tempel emacs-dtrt-indent emacs-ws-butler
         emacs-visual-fill-column emacs-undo-fu-session emacs-vundo
         emacs-avy emacs-expreg emacs-diredfl emacs-git-link
-        emacs-git-timemachine emacs-git-modes emacs-transient
+        emacs-git-modes emacs-transient
         emacs-cond-let emacs-magit emacs-closql emacs-forge emacs-agitjo
-        emacs-ghub emacs-orgit emacs-orgit-forge emacs-jinx
-        emacs-eros emacs-dumb-jump emacs-plz emacs-consult-eglot
-        emacs-macrostep emacs-package-lint emacs-inspector
+        emacs-ghub emacs-jinx
+        emacs-eros emacs-plz
+        emacs-macrostep emacs-package-lint
         emacs-sly emacs-sly-asdf emacs-sly-stepper
-        emacs-sly-macrostep emacs-bash-completion emacs-csv-mode
+        emacs-sly-macrostep emacs-csv-mode
         emacs-cdlatex emacs-markdown-mode emacs-edit-indirect
-        emacs-ledger-mode emacs-citar emacs-parsebib
-        emacs-citeproc emacs-htmlize emacs-toc-org
+        emacs-citar emacs-parsebib
+        emacs-citeproc emacs-htmlize
         emacs-org-cliplink emacs-org-re-reveal emacs-ob-async
         emacs-ox-pandoc emacs-org-node emacs-org-contacts
         emacs-anki-editor emacs-org-transclusion emacs-lexic
@@ -418,8 +419,8 @@ images, text selection, search.")
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
-                    "4c976322ed609ea9169034750f02f4acafb7f150"
-                    "0bvbphar1v6x3brr0plnfs585rz7zs71awrrkv3ds0h94r1v9gqp"
+                    "fb9d11dc947320ef37e60fb022ceaf8ccebceb27"
+                    "0jk4zps51zxhj036vswdlhsf875ddg59wgb483v6aiddlfa8386n"
                     #:version "10.0-pre"
                     #:inputs (list emacs-compat))))
      (package
@@ -444,6 +445,22 @@ images, text selection, search.")
          "6357a1c2d1718778503f7ee0909585094117525b"
          "1dp4ajfd4ikqdr2lkmjijw431d3hi07izaw54fn5zw8mp9dk225y")))
 
+;; emacsql without MariaDB and PostgreSQL in its closure (about 200 MiB):
+;; Guix's writes their mysql and psql into emacsql-mysql.el and
+;; emacsql-psql.el, which forge never loads, as closql stores its objects
+;; through Emacs's own SQLite.  Those two look for the programs on PATH
+;; here, as upstream's do.
+(define-public emacs-emacsql-sqlite-only
+  (hidden-package
+   (package
+     (inherit emacs-emacsql)
+     (arguments
+      (substitute-keyword-arguments (package-arguments emacs-emacsql)
+        ((#:phases phases)
+         #~(modify-phases #$phases
+             (delete 'fix-executable-paths)))))
+     (inputs '()))))
+
 ;; The Emacs the configuration runs: Guix's emacs-next-lucid, a snapshot of
 ;; Emacs master (32.0.50) with the Lucid toolkit, under which, unlike GTK's,
 ;; Emacs outlives the X display it has frames on (WSLg's, when it goes).
@@ -454,11 +471,12 @@ images, text selection, search.")
 ;; every Emacs package's, by it (emacs-rewrite).
 (define %emacs emacs-next-lucid)
 
-;; Each replacement, with Org 10 inside it as well (neither has Org among
-;; its inputs).
+;; Each replacement, with Org 10 inside it as well (none has Org among its
+;; inputs).
 (define %emacs-replacements
   (list emacs-org-10
-        emacs-web-server-next))
+        emacs-web-server-next
+        emacs-emacsql-sqlite-only))
 
 ;; P, whose own build compiles the Emacs Lisp it installs but to byte code
 ;; only (mu's mu4e, emacs-guix: Makefiles, not emacs-build-system), with
@@ -516,6 +534,22 @@ images, text selection, search.")
      (substitute-keyword-arguments (package-arguments p)
        ((#:tests? _ #t) #f)))))
 
+;; P, org-re-reveal, whose Lisp requires ox-html and ox-ascii alone and
+;; sets `org-structure-template-alist', org.el's, as it loads: since Org's
+;; c525af6 ("Get rid of (require 'org)", 2026-12-05) ox does not load org.el,
+;; and compiling it fails on the void variable.  It requires Org itself.
+(define (requiring-org p)
+  (package/inherit p
+    (arguments
+     (substitute-keyword-arguments (package-arguments p)
+       ((#:phases phases #~%standard-phases)
+        #~(modify-phases #$phases
+            (add-after 'unpack 'require-org
+              (lambda _
+                (substitute* "org-re-reveal.el"
+                  (("^\\(require 'ox-html\\)" all)
+                   (string-append "(require 'org)\n" all)))))))))))
+
 ;; Guix compiles Emacs packages with emacs-minimal, which has no native
 ;; compilation, or with emacs or emacs-no-x, whose native code no other
 ;; Emacs loads: each looks for it under its own `comp-native-version-dir'.
@@ -527,8 +561,8 @@ images, text selection, search.")
 ;; Applied to every Emacs package: the replacements, so that one
 ;; propagating the original of a replacement gets the replacement instead
 ;; of conflicting with it in the profile; mu and emacs-guix with their
-;; native code, two packages without tests; then %emacs as the compiler
-;; throughout.  Each package this
+;; native code, two packages without tests, org-re-reveal requiring Org;
+;; then %emacs as the compiler throughout.  Each package this
 ;; changes has no substitute on Guix's farms, so CI builds it
 ;; ((bhw substitutes)).
 (define emacs-rewrite
@@ -539,6 +573,7 @@ images, text selection, search.")
             `(("mu" . ,with-native-lisp)
               ("emacs-guix" . ,with-native-lisp)
               ("emacs-flycheck" . ,without-tests)
-              ("emacs-el-mock" . ,without-tests)))
+              ("emacs-el-mock" . ,without-tests)
+              ("emacs-org-re-reveal" . ,requiring-org)))
            (rewriting %emacs-replacements)))
 ;; Replacements:1 ends here

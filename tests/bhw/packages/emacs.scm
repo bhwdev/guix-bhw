@@ -8,7 +8,8 @@
              ((guix build utils) #:select (find-files))
              ((gnu packages emacs-xyz)
               #:select (emacs-citar emacs-claude-code-ide emacs-guix
-                        emacs-modus-themes emacs-vertico emacs-webfeeder))
+                        emacs-forge emacs-modus-themes emacs-vertico
+                        emacs-webfeeder))
              ((gnu packages mail) #:select (mu))
              (tests helpers)
              (bhw packages emacs))
@@ -108,7 +109,16 @@ installs it (emacs-rewrite)."
 ;; Same name and version as Guix's, so out of name lookups.
 (test-assert "the variants of Guix packages are hidden"
   (every (lambda (p) (assoc-ref (package-properties p) 'hidden?))
-         (list emacs-org-10 emacs-web-server-next)))
+         (list emacs-org-10 emacs-web-server-next emacs-emacsql-sqlite-only)))
+
+;; Guix's emacsql has MariaDB's and PostgreSQL's clients written into it.
+(test-assert "forge's emacsql has neither MariaDB nor PostgreSQL among its inputs"
+  (let ((emacsqls (inputs-named "emacs-emacsql" (emacs-rewrite emacs-forge))))
+    (and (pair? emacsqls)
+         (every (lambda (emacsql)
+                  (not (any (lambda (name) (pair? (inputs-named name emacsql)))
+                            '("mariadb" "postgresql"))))
+                emacsqls))))
 
 ;; Guix compiles Emacs packages with emacs-minimal (no native compilation),
 ;; emacs or emacs-no-x; %emacs loads none of their native code.

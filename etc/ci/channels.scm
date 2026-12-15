@@ -1,13 +1,11 @@
 ;; [[id:20261206T093026.538652][channels.scm:1]]
-;; guix repl -- etc/ci/channels.scm READY COMMIT ALL BUILD: from READY,
-;; guix-pull-ready's list (Guix at a commit its build farm has built, and
-;; Nonguix), write to ALL those channels and this one at COMMIT, the list
-;; the laptop's guix pull follows once CI has built it, and to BUILD the
-;; same without Nonguix, which nothing here uses: what CI builds with.
+;; guix repl -- etc/ci/channels.scm READY COMMIT OUT: from READY,
+;; guix-pull-ready's list (Guix at a commit its build farm has built),
+;; write to OUT those channels and this one at COMMIT: what CI builds with,
+;; and the list the laptop's guix pull follows once CI has built it.
 (use-modules (guix channels)
              (ice-9 match)
-             (ice-9 pretty-print)
-             (srfi srfi-1))
+             (ice-9 pretty-print))
 
 (define bhw
   (channel
@@ -33,11 +31,8 @@ guix pull evaluates it."
       (pretty-print `(list ,@(map channel->code channels)) port))))
 
 (match (command-line)
-  ((_ ready commit all build)
-   (let ((channels (append (read-channels ready)
-                           (list (channel (inherit bhw) (commit commit))))))
-     (write-channels all channels)
-     (write-channels build
-                     (remove (lambda (c) (eq? 'nonguix (channel-name c)))
-                             channels)))))
+  ((_ ready commit out)
+   (write-channels out
+                   (append (read-channels ready)
+                           (list (channel (inherit bhw) (commit commit)))))))
 ;; channels.scm:1 ends here

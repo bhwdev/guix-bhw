@@ -59,7 +59,7 @@ exec ~a/bin/~a \"$@\"~%"
 (define-public ty
   (package
     (name "ty")
-    (version "0.0.112")
+    (version "1.4.0")
     (source (origin
               (method url-fetch)
               (uri (string-append
@@ -67,7 +67,7 @@ exec ~a/bin/~a \"$@\"~%"
                     version "/ty-x86_64-unknown-linux-musl.tar.gz"))
               (sha256
                (base32
-                "1aypqwnsrjc1nzqd5c9pp04hmyb51wycs4wlg677kdxaaxygc6mb"))))
+                "00fblzzbiyvvs6sbw0qpcfzwj2x6lc7608lzq4rpzjf2fs88gv40"))))
     (build-system copy-build-system)
     (arguments (list #:install-plan #~'(("ty" "bin/"))))
     (supported-systems '("x86_64-linux"))
@@ -83,7 +83,7 @@ binary.")
 (define-public deno
   (package
     (name "deno")
-    (version "2.9.8")
+    (version "2.9.9")
     (source (origin
               (method url-fetch)
               (uri (string-append
@@ -91,7 +91,7 @@ binary.")
                     version "/deno-x86_64-unknown-linux-gnu.zip"))
               (sha256
                (base32
-                "02a6di7pipc30k49kpa96g4wfb57zpx4yn0brjxhg62lq9drg478"))))
+                "02fr3nlqs45h913dpv71n2lni0mysz7s8pk6mcx4y473xykp3l4n"))))
     (build-system copy-build-system)
     (arguments
      (list #:install-plan #~'(("deno" "bin/"))
