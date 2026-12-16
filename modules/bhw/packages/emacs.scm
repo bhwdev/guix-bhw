@@ -387,7 +387,7 @@ images, text selection, search.")
         emacs-evil-nerd-commenter emacs-evil-numbers
         emacs-evil-traces emacs-evil-collection
         emacs-evil-mc emacs-apheleia emacs-tempel
-        emacs-eglot-tempel emacs-dtrt-indent emacs-ws-butler
+        emacs-eglot-tempel emacs-dtrt-indent
         emacs-visual-fill-column emacs-undo-fu-session emacs-vundo
         emacs-avy emacs-expreg emacs-diredfl emacs-git-link
         emacs-git-modes emacs-transient
