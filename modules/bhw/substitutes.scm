@@ -10,8 +10,8 @@
 ;; channel's packages, as the laptop's Home installs them, and the Guix
 ;; packages it installs whose graph emacs-rewrite changes, which Guix's
 ;; build farms therefore lack: every Emacs package, compiled to native
-;; code by the configuration's Emacs (and so mu, which emacs-consult-mu
-;; propagates).  That Emacs is Guix's, with Guix's substitutes.
+;; code by the configuration's Emacs.  That Emacs is Guix's, with Guix's
+;; substitutes.
 (define %substitutes
   (append (map emacs-rewrite
                (append %emacs-replacements

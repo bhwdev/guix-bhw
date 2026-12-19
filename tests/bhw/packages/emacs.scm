@@ -10,7 +10,6 @@
               #:select (emacs-citar emacs-claude-code-ide emacs-guix
                         emacs-forge emacs-modus-themes emacs-vertico
                         emacs-webfeeder))
-             ((gnu packages mail) #:select (mu))
              (tests helpers)
              (bhw packages emacs))
 
@@ -150,8 +149,8 @@ installs it (emacs-rewrite)."
         '())))
 
 ;; vertico was compiled by emacs-minimal, webfeeder by emacs, citar by
-;; emacs-no-x; Org 10 is a replacement; mu4e and emacs-guix are compiled by
-;; their own builds (with-native-lisp).
+;; emacs-no-x; Org 10 is a replacement; emacs-guix is compiled by its own
+;; build (with-native-lisp).
 (test-assert "each package's Lisp is native code where %emacs looks"
   (every (match-lambda
            ((package eln) (member eln (native-files package))))
@@ -159,7 +158,6 @@ installs it (emacs-rewrite)."
                (list emacs-webfeeder "webfeeder.eln")
                (list emacs-citar "citar.eln")
                (list emacs-org-10 "org.eln")
-               (list mu "mu4e.eln")
                (list emacs-guix "guix.eln"))))
 
 (exit-with-results "packages-emacs")

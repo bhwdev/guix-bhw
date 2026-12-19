@@ -404,7 +404,7 @@ images, text selection, search.")
         emacs-ox-pandoc emacs-org-node emacs-org-contacts
         emacs-anki-editor emacs-org-transclusion emacs-lexic
         emacs-webfeeder emacs-org-edna emacs-org-msg
-        emacs-consult-mu emacs-elfeed emacs-elfeed-org
+        emacs-elfeed emacs-elfeed-org
         emacs-elfeed-tube emacs-transmission
         emacs-casual emacs-claude-code-ide emacs-guix
         emacs-geiser emacs-geiser-guile))
@@ -479,7 +479,7 @@ images, text selection, search.")
         emacs-emacsql-sqlite-only))
 
 ;; P, whose own build compiles the Emacs Lisp it installs but to byte code
-;; only (mu's mu4e, emacs-guix: Makefiles, not emacs-build-system), with
+;; only (emacs-guix: a Makefile, not emacs-build-system), with
 ;; that Lisp compiled to native code as well, by the Emacs among its inputs.
 ;; Each file with a .elc, the files `load' swaps for a .eln, in each
 ;; directory of share/emacs/site-lisp/: the load path has that directory,
@@ -560,7 +560,7 @@ images, text selection, search.")
 
 ;; Applied to every Emacs package: the replacements, so that one
 ;; propagating the original of a replacement gets the replacement instead
-;; of conflicting with it in the profile; mu and emacs-guix with their
+;; of conflicting with it in the profile; emacs-guix with its
 ;; native code, two packages without tests, org-re-reveal requiring Org;
 ;; then %emacs as the compiler throughout.  Each package this
 ;; changes has no substitute on Guix's farms, so CI builds it
@@ -570,8 +570,7 @@ images, text selection, search.")
             (map (lambda (name) (cons name (const %emacs)))
                  %emacs-compilers))
            (package-input-rewriting/spec
-            `(("mu" . ,with-native-lisp)
-              ("emacs-guix" . ,with-native-lisp)
+            `(("emacs-guix" . ,with-native-lisp)
               ("emacs-flycheck" . ,without-tests)
               ("emacs-el-mock" . ,without-tests)
               ("emacs-org-re-reveal" . ,requiring-org)))
