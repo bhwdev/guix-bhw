@@ -44,8 +44,8 @@
 
 ;; [[id:20261101T152257.984514][Lisp:3]]
 (define sbcl-cl-mcp
-  (let ((commit "a27057dcfc3030fe1bd42c5682e2a1d2cfee0881")
-        (revision "0"))
+  (let ((commit "e62852ea1272d68ba2e3795842de82ed6dd79d61")
+        (revision "1"))
     (package
       (name "sbcl-cl-mcp")
       (version (git-version "4.0.0" revision commit))
@@ -57,26 +57,11 @@
                (commit commit)))
          (file-name (git-file-name "cl-mcp" version))
          (sha256
-          (base32 "1rbf3c0qpig5marg1hjqxhh4ijrvr5khysq489aqjkc00ny9qvsn"))))
+          (base32 "1p9hyp2pfblw6piwvc980d7byhq21dnymdzynlg8m7wbmdn6c1dd"))))
       (build-system asdf-build-system/sbcl)
-      ;; The parent finds its workers' bootstrap script and source
-      ;; directory through ASDF in each thread that spawns one, and two
-      ;; spawn at once (the warm-up worker, then the first request's):
-      ;; ASDF, not thread-safe, then reloads cl-mcp.asd in both, and one
-      ;; spawn fails ("Error while trying to load definition for system
-      ;; cl-mcp", "no applicable method").  Both are found once instead, as
-      ;; the system loads.
       (arguments
        (list #:asd-systems ''("cl-mcp" "cl-mcp/worker")
-             #:tests? #f
-             #:phases
-             #~(modify-phases %standard-phases
-                 (add-after 'unpack 'locate-system-once
-                   (lambda _
-                     (substitute* "src/worker-client.lisp"
-                       (("\\(asdf:system-(relative-pathname|source-directory) :cl-mcp[^)]*\\)"
-                         all)
-                        (string-append "(load-time-value " all ")"))))))))
+             #:tests? #f))
       ;; Coalton's support is an extension, loaded only when enabled: not
       ;; among them.
       (inputs
