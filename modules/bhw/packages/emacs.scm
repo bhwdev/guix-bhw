@@ -184,9 +184,9 @@ like one of REPLACEMENTS by it."
 ;; the daemon downloads itself.  The git hash is that of the checkout,
 ;; for git-fetch once CI's daemon knows SHA-256.
 (define-public emacs-nnmatrix
-  (let* ((commit "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c")
+  (let* ((commit "1ca44f177b26b8f35baf084dda191d22bc9d9e3676a9f62effc89142be9d2237")
          (base (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix" commit
-                      "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
+                      "0j9h9g66nkcvgj9rxzphvsr8g74kwykw94pmxcbsgwxjyl8c0k8w"
                       #:inputs (list emacs-plz)
                       ;; patch-el-files would make (executable-find
                       ;; "nnmatrix-e2ee"), "cargo" and "guix" store paths,
@@ -205,7 +205,7 @@ like one of REPLACEMENTS by it."
                                           (package-version base) ".tar.gz"))
                 (sha256
                  (base32
-                  "1jiidz5icb8jcvqjmmsswkj3696q7pyl9r11ww31pn87xk4bwiwi")))))))
+                  "0dyacg7igsp5m4l82f8g36dkwffck127xlxjpkd9fsc2rypl0ava")))))))
 
 ;; sodium.el is a dynamic module over libsodium, which it would build with
 ;; make in its own directory on first use; here the package builds it and
