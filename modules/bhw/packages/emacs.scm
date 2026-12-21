@@ -178,17 +178,27 @@ like one of REPLACEMENTS by it."
 ;; end-to-end encryption proxy is the binary nnmatrix-e2ee.el keeps in
 ;; var/cache/nnmatrix-e2ee/, a release's (checked against its SHA256SUMS)
 ;; or one built from e2ee/ with cargo.  Its repository's object IDs are
-;; SHA-256; git-fetch asks the remote which.
+;; SHA-256, which the builtin:git-download of CI's guix-daemon (Guix
+;; 1.5.0's binary) cannot fetch: git-fetch/lfs fetches in the build
+;; instead, with this Guix's (guix build git), which asks the remote which
+;; hash it uses.  Back to git-fetch once CI's daemon knows SHA-256.
 (define-public emacs-nnmatrix
-  (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix"
-         "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c"
-         "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
-         #:inputs (list emacs-plz)
-         ;; patch-el-files would make (executable-find "nnmatrix-e2ee"),
-         ;; "cargo" and "guix" store paths, and fails on programs not among
-         ;; the inputs.
-         #:phases #~(modify-phases %standard-phases (delete 'patch-el-files))
-         #:synopsis "Gnus back end for Matrix, with end-to-end encryption"))
+  (let ((base (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix"
+                     "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c"
+                     "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
+                     #:inputs (list emacs-plz)
+                     ;; patch-el-files would make (executable-find
+                     ;; "nnmatrix-e2ee"), "cargo" and "guix" store paths, and
+                     ;; fails on programs not among the inputs.
+                     #:phases #~(modify-phases %standard-phases
+                                  (delete 'patch-el-files))
+                     #:synopsis
+                     "Gnus back end for Matrix, with end-to-end encryption")))
+    (package
+      (inherit base)
+      (source (origin
+                (inherit (package-source base))
+                (method git-fetch/lfs))))))
 
 ;; sodium.el is a dynamic module over libsodium, which it would build with
 ;; make in its own directory on first use; here the package builds it and
