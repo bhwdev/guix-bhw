@@ -179,26 +179,33 @@ like one of REPLACEMENTS by it."
 ;; var/cache/nnmatrix-e2ee/, a release's (checked against its SHA256SUMS)
 ;; or one built from e2ee/ with cargo.  Its repository's object IDs are
 ;; SHA-256, which the builtin:git-download of CI's guix-daemon (Guix
-;; 1.5.0's binary) cannot fetch: git-fetch/lfs fetches in the build
-;; instead, with this Guix's (guix build git), which asks the remote which
-;; hash it uses.  Back to git-fetch once CI's daemon knows SHA-256.
+;; 1.5.0's binary) cannot fetch, and a fetch in the build cannot resolve
+;; hosts there; so the source is GitHub's archive of the commit, which
+;; the daemon downloads itself.  The git hash is that of the checkout,
+;; for git-fetch once CI's daemon knows SHA-256.
 (define-public emacs-nnmatrix
-  (let ((base (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix"
-                     "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c"
-                     "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
-                     #:inputs (list emacs-plz)
-                     ;; patch-el-files would make (executable-find
-                     ;; "nnmatrix-e2ee"), "cargo" and "guix" store paths, and
-                     ;; fails on programs not among the inputs.
-                     #:phases #~(modify-phases %standard-phases
-                                  (delete 'patch-el-files))
-                     #:synopsis
-                     "Gnus back end for Matrix, with end-to-end encryption")))
+  (let* ((commit "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c")
+         (base (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix" commit
+                      "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
+                      #:inputs (list emacs-plz)
+                      ;; patch-el-files would make (executable-find
+                      ;; "nnmatrix-e2ee"), "cargo" and "guix" store paths,
+                      ;; and fails on programs not among the inputs.
+                      #:phases #~(modify-phases %standard-phases
+                                   (delete 'patch-el-files))
+                      #:synopsis
+                      "Gnus back end for Matrix, with end-to-end encryption")))
     (package
       (inherit base)
       (source (origin
-                (inherit (package-source base))
-                (method git-fetch/lfs))))))
+                (method url-fetch)
+                (uri (string-append (github-url "bhwdev/nnmatrix")
+                                    "/archive/" commit ".tar.gz"))
+                (file-name (string-append "emacs-nnmatrix-"
+                                          (package-version base) ".tar.gz"))
+                (sha256
+                 (base32
+                  "1jiidz5icb8jcvqjmmsswkj3696q7pyl9r11ww31pn87xk4bwiwi")))))))
 
 ;; sodium.el is a dynamic module over libsodium, which it would build with
 ;; make in its own directory on first use; here the package builds it and
