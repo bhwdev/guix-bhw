@@ -174,18 +174,21 @@ like one of REPLACEMENTS by it."
          #:inputs (list emacs-compat emacs-ct emacs-request emacs-transient)
          #:synopsis "Open-Meteo's forecasts in Emacs"))
 
-;; ematrix-e2ee.el downloads that release's binary (checked against its
-;; SHA256SUMS) into var/cache/ematrix-e2ee/ on the first connect.
-(define-public emacs-ematrix
-  (elisp "ematrix" "0.2.2" "bhwdev/ematrix"
-         "c07c78d5b3436b8d11f5724c9460b36b6bd683de"
-         "1paxp2m3kj6v94m0nhcqr4kjmasrn5k3llv89cidnmp0wkcvykw3"
-         #:inputs (list emacs-persist emacs-plz emacs-svg-lib emacs-taxy
-                        emacs-taxy-magit-section emacs-transient)
-         ;; patch-el-files would make (executable-find "ematrix-e2ee") and
-         ;; "cargo" store paths, and fails on programs not among the inputs.
+;; nnmatrix, a Gnus back end for Matrix.  This is its Lisp alone: the
+;; end-to-end encryption proxy is the binary nnmatrix-e2ee.el keeps in
+;; var/cache/nnmatrix-e2ee/, a release's (checked against its SHA256SUMS)
+;; or one built from e2ee/ with cargo.  Its repository's object IDs are
+;; SHA-256; git-fetch asks the remote which.
+(define-public emacs-nnmatrix
+  (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix"
+         "678684386be44420372f38327b37a0a5e8c58f30284fcd300ab91189c77a933c"
+         "12zwhr0am7d75wd6l2r11ag66my5n08qmsdh0qvqm1qv8z2v4qzi"
+         #:inputs (list emacs-plz)
+         ;; patch-el-files would make (executable-find "nnmatrix-e2ee"),
+         ;; "cargo" and "guix" store paths, and fails on programs not among
+         ;; the inputs.
          #:phases #~(modify-phases %standard-phases (delete 'patch-el-files))
-         #:synopsis "Matrix client with end-to-end encryption"))
+         #:synopsis "Gnus back end for Matrix, with end-to-end encryption"))
 
 ;; sodium.el is a dynamic module over libsodium, which it would build with
 ;; make in its own directory on first use; here the package builds it and
@@ -366,7 +369,7 @@ images, text selection, search.")
         emacs-sly-overlay
         emacs-citar-org-node
         emacs-biome
-        emacs-ematrix
+        emacs-nnmatrix
         emacs-keepassxc
         emacs-au-themes
         emacs-exc
