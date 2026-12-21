@@ -404,8 +404,7 @@ images, text selection, search.")
         emacs-ox-pandoc emacs-org-node emacs-org-contacts
         emacs-anki-editor emacs-org-transclusion emacs-lexic
         emacs-webfeeder emacs-org-edna emacs-org-msg
-        emacs-elfeed emacs-elfeed-org
-        emacs-elfeed-tube emacs-transmission
+        emacs-transmission
         emacs-casual emacs-claude-code-ide emacs-guix
         emacs-geiser emacs-geiser-guile))
 ;; Packages from Guix:1 ends here
