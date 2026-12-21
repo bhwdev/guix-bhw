@@ -113,9 +113,9 @@ like one of REPLACEMENTS by it."
 ;; fails on a "/bin/sh\\" in its Lisp, and the shells it starts are the
 ;; user's, from PATH: it is skipped, as MELPA's build has none.
 (define-public emacs-ghostel
-  (elisp "ghostel" "0.68.0" "dakra/ghostel"
-         "a9f353b53783b040b80c7096239f1088fb942c81"
-         "0lmbbyfn1k281fjq5krjz1kkvlqsqf1mgfrx58v49q76dv37qm98"
+  (elisp "ghostel" "0.69.0" "dakra/ghostel"
+         "3bfc0ccba4e882d72e82bd319484700f1bdffddd"
+         "12c4v5qdjmnfpbckdr81nljymfia698avl2vzzl80rigiwdrf9n0"
          #:inputs (list emacs-compat)
          #:phases #~(modify-phases #$(flattening "lisp")
                       (delete 'patch-el-files))
@@ -123,9 +123,9 @@ like one of REPLACEMENTS by it."
          #:synopsis "Terminal emulator powered by libghostty"))
 
 (define-public emacs-evil-ghostel
-  (elisp "evil-ghostel" "0.68.0" "dakra/ghostel"
-         "a9f353b53783b040b80c7096239f1088fb942c81"
-         "0lmbbyfn1k281fjq5krjz1kkvlqsqf1mgfrx58v49q76dv37qm98"
+  (elisp "evil-ghostel" "0.69.0" "dakra/ghostel"
+         "3bfc0ccba4e882d72e82bd319484700f1bdffddd"
+         "12c4v5qdjmnfpbckdr81nljymfia698avl2vzzl80rigiwdrf9n0"
          #:inputs (list emacs-evil emacs-ghostel)
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
@@ -421,8 +421,8 @@ images, text selection, search.")
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
-                    "fb9d11dc947320ef37e60fb022ceaf8ccebceb27"
-                    "0jk4zps51zxhj036vswdlhsf875ddg59wgb483v6aiddlfa8386n"
+                    "e7d61ee83c8ad22ce6a2f125e3b33081e157c1db"
+                    "0sc35amm2qkakv4p3ykm0aw2sigjn4ws76bvmidrvz9fwsx7kz4j"
                     #:version "10.0-pre"
                     #:inputs (list emacs-compat))))
      (package

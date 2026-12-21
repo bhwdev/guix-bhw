@@ -22,8 +22,8 @@
 
 ;; [[id:20261101T152257.984514][Lisp:2]]
 (define sbcl-rove-for-cl-mcp
-  (let ((commit "d87afee5dad0a869366904e126687723abd2a530")
-        (revision "3"))
+  (let ((commit "c4e6b7445edc6e7547461963fd004f72a96020e2")
+        (revision "4"))
     (package
       (inherit sbcl-rove)
       ;; Out of name lookups, which would pick it over Guix's Rove.
@@ -37,15 +37,15 @@
                (commit commit)))
          (file-name (git-file-name "cl-rove" version))
          (sha256
-          (base32 "0fc40ryr1knbma1jcfpmb9dh8fnr20ymnzlhlzhg85afal5af2lw"))))
+          (base32 "1bjh3k50l3n8qldibpf4ypirdf1h1isdwykjj69h2z7z4zi46lrb"))))
       (arguments
        (list #:asd-systems ''("rove" "rove/reporter/none"))))))
 ;; Lisp:2 ends here
 
 ;; [[id:20261101T152257.984514][Lisp:3]]
 (define sbcl-cl-mcp
-  (let ((commit "e62852ea1272d68ba2e3795842de82ed6dd79d61")
-        (revision "1"))
+  (let ((commit "bdbdc12000a29eb158ed3d99c43c169e8476222a")
+        (revision "2"))
     (package
       (name "sbcl-cl-mcp")
       (version (git-version "4.0.0" revision commit))
@@ -57,7 +57,7 @@
                (commit commit)))
          (file-name (git-file-name "cl-mcp" version))
          (sha256
-          (base32 "1p9hyp2pfblw6piwvc980d7byhq21dnymdzynlg8m7wbmdn6c1dd"))))
+          (base32 "1yxmfslxgcg2kynqzf9hxgcv9j8m7nlmac3ppiw82pi9nyafg8gp"))))
       (build-system asdf-build-system/sbcl)
       (arguments
        (list #:asd-systems ''("cl-mcp" "cl-mcp/worker")

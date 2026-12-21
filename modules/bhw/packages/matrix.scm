@@ -55,12 +55,12 @@ tarball.  With LICENSE-FILE?, the archive's LICENSE is installed too."
 
 ;; [[id:20261101T152258.458195][tuwunel:1]]
 (define tuwunel
-  (let ((version "2.1.0"))
+  (let ((version "2.1.1"))
     (release-binary
      "tuwunel" version "matrix-construct/tuwunel"
      (string-append "v" version
                     "-release-default-aarch64-v8-linux-gnu-tuwunel.zst")
-     "0jb071a2z0d42dfpdskcaxwf8bz208ffj9k9bwhkpfb0p7k7lrcy"
+     "1fp3iqwn9gxdlx39xjkyxinvw9vg0yv3kip20y9wqj8x16g534np"
      #:unpack #~(lambda* (#:key source #:allow-other-keys)
                   (invoke "zstd" "-d" source "-o" "tuwunel")
                   (chmod "tuwunel" #o755))
@@ -73,11 +73,11 @@ conduwuit, from its static release binary.")))
 
 ;; [[id:20261101T152258.456427][LiveKit:1]]
 (define livekit-server
-  (let ((version "1.14.0"))
+  (let ((version "1.14.1"))
     (release-binary
      "livekit-server" version "livekit/livekit"
      (string-append "livekit_" version "_linux_arm64.tar.gz")
-     "1i8895yfy0340jv160ywwjmrng3x5ls13i7553ldkr5yzza8z4rh"
+     "06yj82bp6fdqwyrac47a5iciv2j5d79an6gq3frl6zqqxsdfdh5i"
      #:license-file? #t
      #:home-page "https://livekit.io"
      #:synopsis "WebRTC selective forwarding unit"

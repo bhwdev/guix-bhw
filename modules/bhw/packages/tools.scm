@@ -60,7 +60,7 @@ exec ~a/bin/~a \"$@\"~%"
 (define-public ty
   (package
     (name "ty")
-    (version "1.4.0")
+    (version "1.5.0")
     (source (origin
               (method url-fetch)
               (uri (string-append
@@ -68,7 +68,7 @@ exec ~a/bin/~a \"$@\"~%"
                     version "/ty-x86_64-unknown-linux-musl.tar.gz"))
               (sha256
                (base32
-                "00fblzzbiyvvs6sbw0qpcfzwj2x6lc7608lzq4rpzjf2fs88gv40"))))
+                "08q01az5dgh03z9js9lsld3qvh9y5mhf2gxaawb7iclrc86rlfay"))))
     (build-system copy-build-system)
     (arguments (list #:install-plan #~'(("ty" "bin/"))))
     (supported-systems '("x86_64-linux"))
