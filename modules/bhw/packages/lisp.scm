@@ -39,7 +39,14 @@
          (sha256
           (base32 "1bjh3k50l3n8qldibpf4ypirdf1h1isdwykjj69h2z7z4zi46lrb"))))
       (arguments
-       (list #:asd-systems ''("rove" "rove/reporter/none"))))))
+       (list #:asd-systems ''("rove" "rove/reporter/none")
+             ;; The suite assumes Quicklisp, Roswell, /bin/sh and curl.
+             ;; Without Quicklisp's silent quickload, Rove loads a fixture
+             ;; with plain ASDF, whose warnings (a recursive OPERATE inside
+             ;; test-op) and compiler output fail the tests that expect
+             ;; none; rove.ros reads QL symbols; the installer tests run sh
+             ;; and curl.
+             #:tests? #f)))))
 ;; Lisp:2 ends here
 
 ;; [[id:20261101T152257.984514][Lisp:3]]
