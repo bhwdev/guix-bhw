@@ -114,8 +114,8 @@ like one of REPLACEMENTS by it."
 ;; user's, from PATH: it is skipped, as MELPA's build has none.
 (define-public emacs-ghostel
   (elisp "ghostel" "0.69.0" "dakra/ghostel"
-         "3bfc0ccba4e882d72e82bd319484700f1bdffddd"
-         "12c4v5qdjmnfpbckdr81nljymfia698avl2vzzl80rigiwdrf9n0"
+         "8edec53d9efd89bfb0b4f72b4a588bd42d548e76"
+         "0241xf5ml2mvsnvm5vbsf6lgl61bxnkfyy7q4vi9s18wwv2m8khw"
          #:inputs (list emacs-compat)
          #:phases #~(modify-phases #$(flattening "lisp")
                       (delete 'patch-el-files))
@@ -124,8 +124,8 @@ like one of REPLACEMENTS by it."
 
 (define-public emacs-evil-ghostel
   (elisp "evil-ghostel" "0.69.0" "dakra/ghostel"
-         "3bfc0ccba4e882d72e82bd319484700f1bdffddd"
-         "12c4v5qdjmnfpbckdr81nljymfia698avl2vzzl80rigiwdrf9n0"
+         "8edec53d9efd89bfb0b4f72b4a588bd42d548e76"
+         "0241xf5ml2mvsnvm5vbsf6lgl61bxnkfyy7q4vi9s18wwv2m8khw"
          #:inputs (list emacs-evil emacs-ghostel)
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
@@ -177,11 +177,11 @@ like one of REPLACEMENTS by it."
 ;; nnmatrix, a Gnus back end for Matrix.  This is its Lisp alone: the
 ;; end-to-end encryption proxy is the binary nnmatrix-e2ee.el keeps in
 ;; var/cache/nnmatrix-e2ee/, a release's (checked against its SHA256SUMS)
-;; or one built from e2ee/ with cargo.  The commit is release v0.1.0's.
+;; or one built from e2ee/ with cargo.  The commit is release v0.2.0's.
 (define-public emacs-nnmatrix
-  (elisp "nnmatrix" "0.1.0" "bhwdev/nnmatrix"
-         "8fff875b8d6502c00f468ad4d4a034e45284b6af"
-         "1xlpghv8zha5zyqmvq3dp4470lv2988fp4haigl1chwdidg40a1d"
+  (elisp "nnmatrix" "0.2.0" "bhwdev/nnmatrix"
+         "9e51dc6efc87c96e254accdfe7b7a8f7952e56dc"
+         "0ak4ff8adcq3avqxy4nf3dpaszcqj7z5cd7h9inlyf9g3ljqji94"
          #:inputs (list emacs-plz)
          ;; patch-el-files would make (executable-find "nnmatrix-e2ee"),
          ;; "cargo" and "guix" store paths, and fails on programs not among
@@ -281,8 +281,8 @@ images, text selection, search.")
 ;; ETAF, the three libraries exc.el draws its grid with: packages/NAME of
 ;; github.com/emacs-taf/etaf, into which ecss's and ebox's own repositories
 ;; were merged (2026-11-28, archived since).
-(define %etaf-commit "c0da865bdb38df6176e7cb25e0b33e75b4fe8403")
-(define %etaf-hash "09y4x90ljvp5qkwd75pxvjlr53gacnr0fby31d95f6av1cvwbfap")
+(define %etaf-commit "44599b6937bcba1c03128519107a9dc493c3043d")
+(define %etaf-hash "0gh4c98rhbkfrgaxanplfrn4hxv5m9q6blqdj3rra16958z7cl3l")
 
 (define-public emacs-ecss
   (elisp "ecss" "0.1.5" "emacs-taf/etaf" %etaf-commit %etaf-hash
@@ -291,14 +291,14 @@ images, text selection, search.")
          #:synopsis "CSS selectors and cascade over Lisp data"))
 
 (define-public emacs-ebox
-  (elisp "ebox" "3.1.19" "emacs-taf/etaf" %etaf-commit %etaf-hash
+  (elisp "ebox" "3.1.20" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:inputs (list emacs-ecss)
          #:lisp-directory "packages/ebox"
          #:phases (flattening "lisp")
          #:synopsis "Pixel-exact box model renderer"))
 
 (define-public emacs-etaf
-  (elisp "etaf" "0.3.25" "emacs-taf/etaf" %etaf-commit %etaf-hash
+  (elisp "etaf" "0.3.27" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:inputs (list emacs-ebox emacs-ecss)
          #:lisp-directory "packages/etaf"
          #:phases (flattening "lisp")
@@ -426,8 +426,8 @@ images, text selection, search.")
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
-                    "e7d61ee83c8ad22ce6a2f125e3b33081e157c1db"
-                    "0sc35amm2qkakv4p3ykm0aw2sigjn4ws76bvmidrvz9fwsx7kz4j"
+                    "1e7fd6c43a2155f8cae0f352351cf8a4341bc39e"
+                    "12qhx6bz1j1d9v9mp7pzw8pj8jxinds1d2hrbsq2fw7p1skqqcvf"
                     #:version "10.0-pre"
                     #:inputs (list emacs-compat))))
      (package

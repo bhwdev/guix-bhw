@@ -88,7 +88,7 @@ binary.")
 (define-public deno
   (package
     (name "deno")
-    (version "2.9.9")
+    (version "2.9.10")
     (source (origin
               (method url-fetch)
               (uri (string-append
@@ -96,7 +96,7 @@ binary.")
                     version "/deno-x86_64-unknown-linux-gnu.zip"))
               (sha256
                (base32
-                "02fr3nlqs45h913dpv71n2lni0mysz7s8pk6mcx4y473xykp3l4n"))))
+                "0qrbrc4jx24fckq931z9mh4273rrfsc6c90ws1b1rl20547krrlc"))))
     (build-system copy-build-system)
     (arguments
      (list #:install-plan #~'(("deno" "bin/"))
