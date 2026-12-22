@@ -21,6 +21,16 @@
          (text (file-text (car files))))
     (and (string-contains text "\"10.0-pre\"") "10.0-pre")))
 
+;; A substitution that no longer matches changes nothing and says nothing.
+(test-assert "Org loads its exporter only to export"
+  (let ((lines (string-split
+                (file-text
+                 (car (find-files (built (emacs-rewrite emacs-org-10))
+                                  "^org-table-export\\.el$")))
+                #\newline)))
+    (and (member "(eval-when-compile (require 'ox))" lines)
+         (not (member "(require 'ox)" lines)))))
+
 (define (inputs-named name package)
   "The packages called NAME among PACKAGE's inputs, direct or not."
   (filter-map (match-lambda

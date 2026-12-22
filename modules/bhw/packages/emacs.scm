@@ -418,6 +418,11 @@ images, text selection, search.")
 ;; which Org's repository carries as a submodule.  Guix's make-autoloads
 ;; phase passes ORGVERSION=#$version, the version Guix's emacs-org was
 ;; defined with, and `org-version' comes from it, so it is replaced.
+;;
+;; org-table.el requires org-table-export.el, which requires ox: loading Org
+;; loaded the exporter, and with it whatever a configuration hangs on ox.
+;; The one entry point, `orgtbl-to-generic', requires ox itself, so the file
+;; needs it only to be compiled (it let-binds variables of ox's).
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
@@ -431,6 +436,11 @@ images, text selection, search.")
         (substitute-keyword-arguments (package-arguments org)
           ((#:phases phases)
            #~(modify-phases #$phases
+               (add-before 'make-autoloads 'load-ox-when-exporting
+                 (lambda _
+                   (substitute* "org-table-export.el"
+                     (("^\\(require 'ox\\)")
+                      "(eval-when-compile (require 'ox))"))))
                (replace 'make-autoloads
                  (lambda _
                    (invoke "make" "-C" ".." "autoloads"
