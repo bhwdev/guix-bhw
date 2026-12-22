@@ -30,6 +30,27 @@
     (and (zero? (status:exit-val (close-pipe port)))
          (string-prefix? "deno " text))))
 
+;; Unbalanced by a cent, it must say so.
+(test-equal "rledger checks a ledger, and bean-check is it" '(0 0 1)
+  (let* ((dir (mkdtemp (string-append (or (getenv "TMPDIR") "/tmp")
+                                      "/rustledger-XXXXXX")))
+         (check (lambda (program amount)
+                  (let ((file (string-append dir "/a.bean")))
+                    (call-with-output-file file
+                      (lambda (port)
+                        (format port "2026-01-01 open Assets:A
+2026-01-01 open Income:B
+2026-01-02 * \"x\"
+  Assets:A  1.00 CAD
+  Income:B  ~a CAD~%" amount)))
+                    (status:exit-val
+                     (apply system*
+                            (string-append (built rustledger) "/bin/" (car program))
+                            (append (cdr program) (list "-q" file))))))))
+    (list (check '("rledger" "check") "-1.00")
+          (check '("bean-check") "-1.00")
+          (check '("bean-check") "-1.01"))))
+
 (test-assert "ty and sqlite-vec lower"
   (all-lower? (list ty sqlite-vec)))
 

@@ -11,11 +11,15 @@
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix gexp)
+  #:use-module (guix git-download)
+  #:use-module (guix build-system cargo)
   #:use-module (guix build-system copy)
   #:use-module (guix build-system gnu)
   #:use-module (guix build-system trivial)
   #:use-module ((guix licenses) #:prefix license:)
-  #:use-module ((gnu packages bootstrap) #:select (glibc-dynamic-linker)))
+  #:use-module ((gnu packages bootstrap) #:select (glibc-dynamic-linker))
+  #:use-module ((bhw packages rustledger-crates)
+                #:select (lookup-cargo-inputs)))
 
 ;; Guix's uv, with zlib and libgcc_s/libstdc++ on LD_LIBRARY_PATH for the
 ;; wheels and the CPython it runs.  Only uv and its children see them.
@@ -229,3 +233,50 @@ binary.")
      (propagated-inputs '())
      (synopsis "Pandoc, without GHC in its closure"))))
 ;; Tools:2 ends here
+
+;; [[id:20261101T152257.988693][Tools:3]]
+;; Its crates, from its Cargo.lock, are (bhw packages rustledger-crates)'s.
+(define-public rustledger
+  (package
+    (name "rustledger")
+    (version "0.25.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+              (url "https://github.com/rustledger/rustledger")
+              (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1lp4njpmnp1q4zv28cdjkfqz4j02rqg86yk5bfq9n2yv5zwjp55m"))))
+    (build-system cargo-build-system)
+    (arguments
+     (list #:install-source? #f
+           ;; Upstream's suite wants the default features; the channel's
+           ;; tests run the programs.
+           #:tests? #f
+           #:cargo-build-flags
+           ''("--release" "--no-default-features"
+              "-p" "rustledger" "-p" "rustledger-lsp")
+           #:phases
+           #~(modify-phases %standard-phases
+               (replace 'install
+                 (lambda _
+                   (let ((bin (string-append #$output "/bin")))
+                     (for-each (lambda (program)
+                                 (install-file
+                                  (string-append "target/release/" program)
+                                  bin))
+                               '("rledger" "rledger-lsp"))
+                     ;; bean-check, bean-query, ..., which beancount-mode runs.
+                     (invoke (string-append bin "/rledger")
+                             "compat" "install" "--prefix" bin)))))))
+    (inputs (lookup-cargo-inputs 'rustledger))
+    (home-page "https://rustledger.github.io")
+    (synopsis "Beancount accounting tools and language server in Rust")
+    (description "Rustledger checks, queries, formats and reports on Beancount
+ledgers.  This package has its command, @command{rledger}, wrappers for it
+named as Beancount's commands, and its language server,
+@command{rledger-lsp}.")
+    (license license:gpl3)))
+;; Tools:3 ends here
