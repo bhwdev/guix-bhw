@@ -114,8 +114,8 @@ like one of REPLACEMENTS by it."
 ;; user's, from PATH: it is skipped, as MELPA's build has none.
 (define-public emacs-ghostel
   (elisp "ghostel" "0.69.0" "dakra/ghostel"
-         "8edec53d9efd89bfb0b4f72b4a588bd42d548e76"
-         "0241xf5ml2mvsnvm5vbsf6lgl61bxnkfyy7q4vi9s18wwv2m8khw"
+         "3343a5013e96065feae08dbec8c8f89fea79e1cb"
+         "08xfl6sjmda3fmm91h2mdh799xgc1r8xlr5j8z3z7932ygkyczw1"
          #:inputs (list emacs-compat)
          #:phases #~(modify-phases #$(flattening "lisp")
                       (delete 'patch-el-files))
@@ -124,8 +124,8 @@ like one of REPLACEMENTS by it."
 
 (define-public emacs-evil-ghostel
   (elisp "evil-ghostel" "0.69.0" "dakra/ghostel"
-         "8edec53d9efd89bfb0b4f72b4a588bd42d548e76"
-         "0241xf5ml2mvsnvm5vbsf6lgl61bxnkfyy7q4vi9s18wwv2m8khw"
+         "3343a5013e96065feae08dbec8c8f89fea79e1cb"
+         "08xfl6sjmda3fmm91h2mdh799xgc1r8xlr5j8z3z7932ygkyczw1"
          #:inputs (list emacs-evil emacs-ghostel)
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
@@ -177,11 +177,11 @@ like one of REPLACEMENTS by it."
 ;; nnmatrix, a Gnus back end for Matrix.  This is its Lisp alone: the
 ;; end-to-end encryption proxy is the binary nnmatrix-e2ee.el keeps in
 ;; var/cache/nnmatrix-e2ee/, a release's (checked against its SHA256SUMS)
-;; or one built from e2ee/ with cargo.  The commit is release v0.2.0's.
+;; or one built from e2ee/ with cargo.  The commit is release v0.2.1's.
 (define-public emacs-nnmatrix
-  (elisp "nnmatrix" "0.2.0" "bhwdev/nnmatrix"
-         "9e51dc6efc87c96e254accdfe7b7a8f7952e56dc"
-         "0ak4ff8adcq3avqxy4nf3dpaszcqj7z5cd7h9inlyf9g3ljqji94"
+  (elisp "nnmatrix" "0.2.1" "bhwdev/nnmatrix"
+         "c60e49b6a12da386950024acf15c015d7f9fe38d"
+         "1q16wp4fiwzyxxcg8w3y7gwjqbaxd8r8z1m48www8mifd50g0dqp"
          #:inputs (list emacs-plz)
          ;; patch-el-files would make (executable-find "nnmatrix-e2ee"),
          ;; "cargo" and "guix" store paths, and fails on programs not among
@@ -266,15 +266,15 @@ images, text selection, search.")
          #:inputs (list emacs-sodium emacs-transient)
          #:synopsis "KeePassXC client and auth-source backend"))
 
-;; au-themes, from NonGNU ELPA, here at its release tag v0.5.1.  Its themes
+;; au-themes, from NonGNU ELPA, here at its release tag v0.6.0.  Its themes
 ;; are Modus themes, and (require 'modus-themes) from the load path, where
 ;; Emacs 31's own Modus (etc/themes) is not: Guix's emacs-modus-themes comes
 ;; with it, and its autoloads put it before etc/themes on
 ;; `custom-theme-load-path', so modus-vivendi is Guix's too from then on.
 (define-public emacs-au-themes
-  (elisp "au-themes" "0.5.1" "szymonwilczek/au-themes"
-         "b1d4d057b3fdfbb23ba02e9d50ee71033e1b4851"
-         "0m1fybwvp12g7vfimhgvdmgxw444valv673iryhgsgl5zsrw4qfk"
+  (elisp "au-themes" "0.6.0" "szymonwilczek/au-themes"
+         "43382274b5633bc7c7efe001b8176af952fab03b"
+         "03cfk60waq7grw3xi5xsxc5n4mwrd9x5dmkvrzi8y2f59z7rssk0"
          #:inputs (list emacs-modus-themes)
          #:synopsis "Sensory-safe themes for autism and neurodivergence"))
 
@@ -426,8 +426,8 @@ images, text selection, search.")
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
-                    "1e7fd6c43a2155f8cae0f352351cf8a4341bc39e"
-                    "12qhx6bz1j1d9v9mp7pzw8pj8jxinds1d2hrbsq2fw7p1skqqcvf"
+                    "abafabc2446cd49c040a2a9bd3dbffdbce177b51"
+                    "1r34ga6nvw4frgr6migdlw4xcy2jx0y8q25sdsqrfzb9a2wmpsz3"
                     #:version "10.0-pre"
                     #:inputs (list emacs-compat))))
      (package
