@@ -7,12 +7,18 @@
 # given, the channel list guix pull follows.  guix publish makes the
 # narinfos and nars; the host serves them as plain files.  The SSH key is
 # $UPLOAD_KEY (a file), the host's key is in $KNOWN_HOSTS (a file).
+# An empty DIRECTORY/items, from a run that built nothing, is refused: the
+# host deletes what the lists it was last sent do not name.
 set -eu
 directory=$1
 channels=${2:-}
 host=guix-cache@192.18.153.23
 www=$directory/www
 port=8181
+[ -s "$directory/items" ] || {
+    echo "publish.sh: $directory/items is empty: nothing was built" >&2
+    exit 1
+}
 rm -rf "$www"
 mkdir -p "$www"
 guix publish --listen=127.0.0.1 --port=$port --compression=zstd:19 \

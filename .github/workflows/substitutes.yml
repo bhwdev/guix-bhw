@@ -83,6 +83,28 @@ jobs:
             echo "built=yes" >> "$GITHUB_OUTPUT"
           fi
 
+      # A clone of all of Guix is slow and often fails: keep the checkouts.
+      - name: Restore checkouts
+        id: checkouts
+        if: steps.channels.outputs.built != 'yes'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/guix/checkouts
+          key: guix-checkouts-${{ hashFiles('channels.scm') }}
+          restore-keys: guix-checkouts-
+
+      - name: Fetch channels
+        if: steps.channels.outputs.built != 'yes'
+        timeout-minutes: 120
+        run: guix repl -- etc/ci/fetch.scm channels.scm
+
+      - name: Save checkouts
+        if: steps.channels.outputs.built != 'yes' && steps.checkouts.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/guix/checkouts
+          key: ${{ steps.checkouts.outputs.cache-primary-key }}
+
       - name: Build
         id: build
         if: steps.channels.outputs.built != 'yes'
