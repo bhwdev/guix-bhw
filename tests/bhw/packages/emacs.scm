@@ -78,8 +78,15 @@ installs it (emacs-rewrite)."
             (file-exists? (string-append (lisp-directory package main)
                                          "/" module))))
          (list (list emacs-ecss "ecss.el" "ecss-cascade.elc")
+               (list emacs-ekp "ekp.el" "ekp-buffer.elc")
                (list emacs-ebox "ebox.el" "ebox-file.elc")
                (list emacs-etaf "etaf.el" "etaf-view.elc"))))
+
+;; Where ekp looks for them; without them it warns as it loads, and does
+;; not hyphenate.
+(test-assert "ekp's hyphenation dictionaries are beside its Lisp"
+  (file-exists? (string-append (lisp-directory emacs-ekp "ekp.el")
+                               "/dictionaries/hyph_en_US.dic")))
 
 (test-assert "exc's plugins and xlsx module are beside exc.el, autoloaded"
   (let ((dir (lisp-directory emacs-exc "exc.el")))

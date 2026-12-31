@@ -22,13 +22,13 @@
 
 ;; [[id:20261101T152257.984514][Lisp:2]]
 (define sbcl-rove-for-cl-mcp
-  (let ((commit "e8af3c132c4475bd15bb4c0d5e42257ac2182742")
-        (revision "5"))
+  (let ((commit "d467133d5b03684f70de83456b2154304f9d2a42")
+        (revision "0"))
     (package
       (inherit sbcl-rove)
       ;; Out of name lookups, which would pick it over Guix's Rove.
       (properties `((hidden? . #t) ,@(package-properties sbcl-rove)))
-      (version (git-version "0.10.0" revision commit))
+      (version (git-version "0.11.0" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -37,7 +37,7 @@
                (commit commit)))
          (file-name (git-file-name "cl-rove" version))
          (sha256
-          (base32 "0gkvf4q0ijvrgapfkv02nwi4j2k6kn38r3a2qhj3fikdmhlbi6vk"))))
+          (base32 "1xi0yr555jg9npr04xfwpzbrkyhwhf22m259k76pmliixv537bqb"))))
       (arguments
        (list #:asd-systems ''("rove" "rove/reporter/none")
              ;; The suite assumes Quicklisp, Roswell, /bin/sh and curl.
@@ -51,11 +51,11 @@
 
 ;; [[id:20261101T152257.984514][Lisp:3]]
 (define sbcl-cl-mcp
-  (let ((commit "3a6eb8cb08a049e7d08db0c3abf4dfe54cbf2ab3")
+  (let ((commit "0c017f3276c1a954305b9668f943273d1e507003")
         (revision "0"))
     (package
       (name "sbcl-cl-mcp")
-      (version (git-version "5.0.0" revision commit))
+      (version (git-version "5.1.1" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -64,7 +64,7 @@
                (commit commit)))
          (file-name (git-file-name "cl-mcp" version))
          (sha256
-          (base32 "10lw2nklp4i9ck54fshrj2slhjclwpxfrk29mw67fxv2swia7vbf"))))
+          (base32 "1xazr5v6vkmbnarz2a1cylypcmq4kb0h3bfycbn0iy0bzm8lgc45"))))
       (build-system asdf-build-system/sbcl)
       (arguments
        (list #:asd-systems ''("cl-mcp" "cl-mcp/worker")

@@ -113,9 +113,9 @@ like one of REPLACEMENTS by it."
 ;; fails on a "/bin/sh\\" in its Lisp, and the shells it starts are the
 ;; user's, from PATH: it is skipped, as MELPA's build has none.
 (define-public emacs-ghostel
-  (elisp "ghostel" "0.69.0" "dakra/ghostel"
-         "3343a5013e96065feae08dbec8c8f89fea79e1cb"
-         "08xfl6sjmda3fmm91h2mdh799xgc1r8xlr5j8z3z7932ygkyczw1"
+  (elisp "ghostel" "0.70.0" "dakra/ghostel"
+         "3976800d6d0086f7b39f5312f4ec44220a0a91a1"
+         "0ih4zribc9vz3x621lxrkw2mjv222ings8qv3pqxdsmcdgmn7ibk"
          #:inputs (list emacs-compat)
          #:phases #~(modify-phases #$(flattening "lisp")
                       (delete 'patch-el-files))
@@ -123,9 +123,9 @@ like one of REPLACEMENTS by it."
          #:synopsis "Terminal emulator powered by libghostty"))
 
 (define-public emacs-evil-ghostel
-  (elisp "evil-ghostel" "0.69.0" "dakra/ghostel"
-         "3343a5013e96065feae08dbec8c8f89fea79e1cb"
-         "08xfl6sjmda3fmm91h2mdh799xgc1r8xlr5j8z3z7932ygkyczw1"
+  (elisp "evil-ghostel" "0.70.0" "dakra/ghostel"
+         "3976800d6d0086f7b39f5312f4ec44220a0a91a1"
+         "0ih4zribc9vz3x621lxrkw2mjv222ings8qv3pqxdsmcdgmn7ibk"
          #:inputs (list emacs-evil emacs-ghostel)
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
@@ -278,27 +278,36 @@ images, text selection, search.")
          #:inputs (list emacs-modus-themes)
          #:synopsis "Sensory-safe themes for autism and neurodivergence"))
 
-;; ETAF, the three libraries exc.el draws its grid with: packages/NAME of
+;; ETAF, the four libraries exc.el draws its grid with: packages/NAME of
 ;; github.com/emacs-taf/etaf, into which ecss's and ebox's own repositories
 ;; were merged (2026-11-28, archived since).
-(define %etaf-commit "44599b6937bcba1c03128519107a9dc493c3043d")
-(define %etaf-hash "0gh4c98rhbkfrgaxanplfrn4hxv5m9q6blqdj3rra16958z7cl3l")
+(define %etaf-commit "33aa1603d417788438e5ca3714001d26b814abda")
+(define %etaf-hash "05gkklrr7xszbaf70rmwxr0dr8754ib8w3gzyya073hi6i2dh3sb")
 
 (define-public emacs-ecss
-  (elisp "ecss" "0.1.5" "emacs-taf/etaf" %etaf-commit %etaf-hash
+  (elisp "ecss" "0.1.8" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:lisp-directory "packages/ecss"
          #:phases (flattening "lisp")
          #:synopsis "CSS selectors and cascade over Lisp data"))
 
+;; Paragraph breaking, which ebox requires.  It looks for its hyphenation
+;; dictionaries beside ekp.el, and does without its optional C module.
+(define-public emacs-ekp
+  (elisp "ekp" "1.0.15" "emacs-taf/etaf" %etaf-commit %etaf-hash
+         #:lisp-directory "packages/ekp"
+         #:phases (flattening "lisp")
+         #:include #~(cons "^dictionaries/" %default-include)
+         #:synopsis "Knuth-Plass line breaking with CJK support"))
+
 (define-public emacs-ebox
-  (elisp "ebox" "3.1.20" "emacs-taf/etaf" %etaf-commit %etaf-hash
-         #:inputs (list emacs-ecss)
+  (elisp "ebox" "3.1.26" "emacs-taf/etaf" %etaf-commit %etaf-hash
+         #:inputs (list emacs-ecss emacs-ekp)
          #:lisp-directory "packages/ebox"
          #:phases (flattening "lisp")
          #:synopsis "Pixel-exact box model renderer"))
 
 (define-public emacs-etaf
-  (elisp "etaf" "0.3.27" "emacs-taf/etaf" %etaf-commit %etaf-hash
+  (elisp "etaf" "0.3.33" "emacs-taf/etaf" %etaf-commit %etaf-hash
          #:inputs (list emacs-ebox emacs-ecss)
          #:lisp-directory "packages/etaf"
          #:phases (flattening "lisp")
@@ -426,8 +435,8 @@ images, text selection, search.")
 (define-public emacs-org-10
   (hidden-package
    (let ((org (fork emacs-org "emacs-straight/org-mode"
-                    "abafabc2446cd49c040a2a9bd3dbffdbce177b51"
-                    "1r34ga6nvw4frgr6migdlw4xcy2jx0y8q25sdsqrfzb9a2wmpsz3"
+                    "22c37e0161bd761e37ae5aca5ce76f4d12421516"
+                    "0y8ajq90dy7a13lgfjnqw01jjzm8hqjfhnq45w24izjqhfxll2sp"
                     #:version "10.0-pre"
                     #:inputs (list emacs-compat))))
      (package
