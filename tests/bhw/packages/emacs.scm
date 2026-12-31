@@ -39,19 +39,23 @@
                 (_ #f))
               (package-transitive-inputs package)))
 
-;; Installed where the profile's subdirs.el puts it on the load path:
-;; (require 'emureader2-dyn) finds it.
-(test-assert "emureader2's module is built into a load-path directory"
-  (file-exists? (string-append (built emacs-emureader2-module)
-                               "/share/emacs/site-lisp/emureader2-module"
-                               "/emureader2-dyn.so")))
-
 (define (lisp-directory package main)
   "The directory holding MAIN, a file name, in the build of PACKAGE as Home
 installs it (emacs-rewrite)."
   (dirname (car (find-files (built (emacs-rewrite package))
                             (lambda (file stat)
                               (string=? (basename file) main))))))
+
+;; (require 'emureader2-dyn) finds the module there.  Autoloaded, the hook
+;; and advice of its saveplace would load it at the first file visited.
+(test-assert "emureader2's module is beside its Lisp, its commands autoloaded"
+  (let* ((dir (lisp-directory emacs-emureader2 "emureader2.el"))
+         (autoloads (file-text (string-append dir
+                                              "/emureader2-autoloads.el"))))
+    (and (file-exists? (string-append dir "/emureader2-dyn.so"))
+         (string-contains autoloads "(autoload 'emureader2-mode ")
+         (string-contains autoloads "(autoload 'emureader2-noter ")
+         (not (string-contains autoloads "save-place-")))))
 
 ;; Its MCP HTTP server, behind the emacs-tools tools, calls `ws-process'.
 (test-assert "claude-code-ide gets a web-server with the ws- accessors"

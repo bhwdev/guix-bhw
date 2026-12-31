@@ -17,8 +17,7 @@
                (append %emacs-replacements
                        %emacs-packages-not-in-guix
                        %emacs-packages-from-guix))
-          (list emacs-emureader2-module
-                font-iosevka-term-slab-narrow
+          (list font-iosevka-term-slab-narrow
                 cl-mcp-stdio
                 uv-with-libraries ty deno sqlite-vec pandoc-slim
                 rustledger)))

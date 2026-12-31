@@ -217,46 +217,34 @@ like one of REPLACEMENTS by it."
 ;; emureader2, a fork of emureader, shows documents (PDF, EPUB, DOCX and
 ;; the rest of what MuPDF reads) through a dynamic module over MuPDF, and
 ;; takes notes on them in Org (emureader2-noter, its port of org-noter).
-;; Its Lisp loads from the Emacs configuration, whose
-;; site-lisp/emureader2 is a subtree of github.com/bhwdev/emureader2; this
-;; builds the module alone, from a commit pushed there, into
-;; share/emacs/site-lisp/, which the profile's subdirs.el puts on the load
+;; The module is built here and installed beside the Lisp, on the load
 ;; path.  It draws on canvas images, through Emacs 32's `canvas_data'
 ;; (%emacs), which the vendored render/emacs-module.h declares.
-(define-public emacs-emureader2-module
-  (let* ((commit "d4649f9dd17c378fcc9aae5407708675d343f3ef")
-         (version (git-version "0.4.0.2" "0" commit)))
+(define-public emacs-emureader2
+  (let ((base (elisp "emureader2" "0.4.1.1" "bhwdev/emureader2"
+                     "c8206d376ab73cce83272598e20d6c51df8d2329"
+                     "1l10nfpk9rqchv2hn8cf954sv36sy5dj1sc6fk0bjjsa5kr1xa16"
+                     #:inputs (list emacs-org)
+                     #:synopsis
+                     "Document reader over MuPDF, with notes in Org")))
     (package
-      (name "emacs-emureader2-module")
-      (version version)
-      (source (github-source "bhwdev/emureader2" commit
-                             "1lz4p528f4i7k3ryiigv0vqr93fhxmz6ndy24635744vj3h6901z"
-                             name version))
-      (build-system gnu-build-system)
+      (inherit base)
       (arguments
        (list #:tests? #f
-             ;; USE_PKGCONFIG=no: link -lmupdf from the inputs, as the
-             ;; Makefile does when it sees guix (not in the build container).
-             #:make-flags #~(list (string-append "CC=" #$(cc-for-target))
-                                  "USE_PKGCONFIG=no")
+             #:include #~(cons "^emureader2-dyn\\.so$" %default-include)
              #:phases
              #~(modify-phases %standard-phases
-                 (delete 'configure)
-                 (replace 'build
-                   (lambda* (#:key make-flags #:allow-other-keys)
-                     (apply invoke "make" "module" make-flags)))
-                 (replace 'install
+                 ;; It would make (executable-find "gmake") a store path,
+                 ;; and fails, as gmake is not among the inputs.
+                 (delete 'patch-el-files)
+                 ;; USE_PKGCONFIG=no: link -lmupdf from the inputs, as the
+                 ;; Makefile does when it sees guix (not in the build
+                 ;; container).
+                 (add-before 'install 'build-module
                    (lambda _
-                     (install-file "emureader2-dyn.so"
-                                   (string-append
-                                    #$output
-                                    "/share/emacs/site-lisp/emureader2-module")))))))
-      (inputs (list mupdf))
-      (home-page "https://github.com/bhwdev/emureader2")
-      (synopsis "Dynamic module of emureader2, a fork of emureader")
-      (description "emureader2's MuPDF module: pages rendered onto canvas
-images, text selection, search.")
-      (license license:gpl3+))))
+                     (invoke "make" "module" "USE_PKGCONFIG=no"
+                             (string-append "CC=" #$(cc-for-target))))))))
+      (inputs (list mupdf)))))
 
 ;; Talks to a running KeePassXC over its browser-integration protocol.
 (define-public emacs-keepassxc
@@ -379,6 +367,7 @@ images, text selection, search.")
         emacs-citar-org-node
         emacs-biome
         emacs-nnmatrix
+        emacs-emureader2
         emacs-keepassxc
         emacs-au-themes
         emacs-exc
@@ -388,8 +377,7 @@ images, text selection, search.")
 ;; [[id:20261207T214130.480541][Packages from Guix:1]]
 ;; The packages the configuration asks for, from Guix.  embark-consult
 ;; and citar-embark ship in emacs-embark and emacs-citar; org is a
-;; replacement.  Documents and notes on them are emureader2's
-;; (emacs/site-lisp/emureader2), whose module is emacs-emureader2-module.
+;; replacement.  Documents and notes on them are emacs-emureader2's.
 (define %emacs-packages-from-guix
   (list emacs-gcmh emacs-keyfreq emacs-helpful emacs-dirvish
         emacs-puni emacs-vertico
