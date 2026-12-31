@@ -19,6 +19,6 @@
                        %emacs-packages-from-guix))
           (list font-iosevka-term-slab-narrow
                 cl-mcp-stdio
-                uv-with-libraries ty deno sqlite-vec pandoc-slim
+                uv-with-libraries ty sqlite-vec pandoc-slim
                 rustledger)))
 ;; Manifest:1 ends here

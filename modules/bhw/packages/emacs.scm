@@ -130,14 +130,6 @@ like one of REPLACEMENTS by it."
          #:lisp-directory "extensions/evil-ghostel"
          #:synopsis "Evil integration for ghostel"))
 
-(define-public emacs-sly-overlay
-  (elisp "sly-overlay" "1.0.1" "fosskers/sly-overlay"
-         "345b554ad005421b447b2e64c34314ee79f5f8b9"
-         "1vyv0dgz9lsaqbgnfh57kvxfh9nsnvkhiq2xghigajc215pp122r"
-         #:inputs (list emacs-sly)
-         #:license license:lgpl3+
-         #:synopsis "Overlay Common Lisp evaluation results"))
-
 (define-public emacs-citar-org-node
   (elisp "citar-org-node" "0.2.6" "krisbalintona/citar-org-node"
          "b6f8e9db9bbff7675299bc3babb62db7e73bdc60"
@@ -363,7 +355,6 @@ like one of REPLACEMENTS by it."
 (define %emacs-packages-not-in-guix
   (list emacs-ghostel
         emacs-evil-ghostel
-        emacs-sly-overlay
         emacs-citar-org-node
         emacs-biome
         emacs-nnmatrix

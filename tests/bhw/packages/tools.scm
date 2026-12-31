@@ -21,15 +21,6 @@
                                      (string-append "/bin/" program " \"$@\""))))
            '("uv" "uvx"))))
 
-;; Its loader and libraries from the store, not /lib64.
-(test-assert "deno runs"
-  (let* ((port (open-pipe* OPEN_READ
-                           (string-append (built deno) "/bin/deno")
-                           "--version"))
-         (text (get-string-all port)))
-    (and (zero? (status:exit-val (close-pipe port)))
-         (string-prefix? "deno " text))))
-
 ;; Unbalanced by a cent, it must say so.
 (test-equal "rledger checks a ledger, and bean-check is it" '(0 0 1)
   (let* ((dir (mkdtemp (string-append (or (getenv "TMPDIR") "/tmp")

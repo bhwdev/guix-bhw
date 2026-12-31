@@ -1,11 +1,9 @@
 ;; [[id:20261101T152257.988693][Tools:1]]
 (define-module (bhw packages tools)
-  #:use-module ((gnu packages base) #:select (glibc))
   #:use-module ((gnu packages build-tools) #:select (uv))
   #:use-module ((gnu packages gcc) #:select (gcc))
   #:use-module ((gnu packages bash) #:select (bash-minimal))
-  #:use-module ((gnu packages compression) #:select (unzip zlib))
-  #:use-module ((gnu packages elf) #:select (patchelf))
+  #:use-module ((gnu packages compression) #:select (zlib))
   #:use-module ((gnu packages haskell-xyz) #:select (ghc-pandoc pandoc))
   #:use-module ((gnu packages sqlite) #:select (sqlite))
   #:use-module (guix packages)
@@ -17,7 +15,6 @@
   #:use-module (guix build-system gnu)
   #:use-module (guix build-system trivial)
   #:use-module ((guix licenses) #:prefix license:)
-  #:use-module ((gnu packages bootstrap) #:select (glibc-dynamic-linker))
   #:use-module ((bhw packages rustledger-crates)
                 #:select (lookup-cargo-inputs)))
 
@@ -81,50 +78,6 @@ exec ~a/bin/~a \"$@\"~%"
     (description "Astral's Python type checker, from its static release
 binary.")
     (license (list license:expat license:asl2.0))))
-
-;; No musl build of deno; the glibc one gets Guix's loader, glibc and
-;; libgcc_s, through patchelf.  Stripped, it would lose the snapshot
-;; appended to it.  yt-dlp runs YouTube's JavaScript challenges with it.
-(define-public deno
-  (package
-    (name "deno")
-    (version "2.9.10")
-    (source (origin
-              (method url-fetch)
-              (uri (string-append
-                    "https://github.com/denoland/deno/releases/download/v"
-                    version "/deno-x86_64-unknown-linux-gnu.zip"))
-              (sha256
-               (base32
-                "0qrbrc4jx24fckq931z9mh4273rrfsc6c90ws1b1rl20547krrlc"))))
-    (build-system copy-build-system)
-    (arguments
-     (list #:install-plan #~'(("deno" "bin/"))
-           #:strip-binaries? #f
-           #:phases
-           #~(modify-phases %standard-phases
-               ;; One bare file, no directory to enter.
-               (replace 'unpack
-                 (lambda* (#:key source #:allow-other-keys)
-                   (invoke "unzip" source)))
-               (add-after 'install 'patch-elf
-                 (lambda* (#:key inputs #:allow-other-keys)
-                   (define (directory-of file)
-                     (dirname (search-input-file inputs file)))
-                   (invoke "patchelf"
-                           "--set-interpreter"
-                           (search-input-file inputs #$(glibc-dynamic-linker))
-                           "--set-rpath"
-                           (string-append (directory-of "/lib/libc.so.6") ":"
-                                          (directory-of "/lib/libgcc_s.so.1"))
-                           (string-append #$output "/bin/deno")))))))
-    (native-inputs (list patchelf unzip))
-    (inputs (list `(,gcc "lib") glibc))
-    (supported-systems '("x86_64-linux"))
-    (home-page "https://deno.com")
-    (synopsis "JavaScript and TypeScript runtime")
-    (description "Deno, from its release binary.")
-    (license license:expat)))
 
 ;; org-similar's vec0.so.  The file must be called vec0.so: Emacs loads
 ;; only allowlisted names, and SQLite derives the entry point from it.
