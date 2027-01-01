@@ -72,5 +72,59 @@
          (equal? 0 (car (pandoc md "-o" docx)))
          (file-exists? docx))))
 
+;; Two pushes of one clone, the second while the server holds the first's.
+;; Guix's own either has the second rejected (a second apart) or loses the
+;; remote's older packs (0.3 s apart).
+(define overlapping-pushes "
+set -eu
+W=$1; PATH=$2/bin:$PATH; HOME=$W; GNUPGHOME=$W/gpg
+export PATH HOME GNUPGHOME; unset XDG_CONFIG_HOME GIT_DIR
+trap 'gpgconf --kill all' EXIT
+mkdir -m 700 $GNUPGHOME
+gpg -q --batch --passphrase '' --quick-gen-key t@example.org default default never
+key=$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+git config --global user.name t
+git config --global user.email t@example.org
+git config --global user.signingkey $key
+git config --global gcrypt.participants $key
+git config --global init.defaultBranch master
+git init -q --bare $W/remote
+git init -q $W/clone
+cd $W/clone
+git remote add origin gcrypt::file://$W/remote
+for i in 1 2 3; do
+    git commit -q --allow-empty -m $i
+    git push -q origin master
+done
+printf '#!/bin/sh\\nsleep 2\\n' > $W/remote/hooks/pre-receive
+chmod +x $W/remote/hooks/pre-receive
+git commit -q --allow-empty -m 4
+git push origin master & first=$!
+sleep $3
+git push origin master
+wait $first
+git clone -q gcrypt::file://$W/remote $W/copy
+test $(git -C $W/copy rev-list --count HEAD) = 4
+# With its scratch ref gone, a push fails.
+sed 's/^\\tPUT \"$URL\" \"$Manifestfile\"/\\tgit update-ref -d \"$Gref\"\\n&/' \\
+    $2/bin/git-remote-gcrypt > $W/git-remote-gcrypt
+! cmp -s $2/bin/git-remote-gcrypt $W/git-remote-gcrypt
+chmod +x $W/git-remote-gcrypt
+git commit -q --allow-empty -m 5
+! PATH=$W:$PATH git push -q origin master
+test $(git --git-dir=$W/remote ls-tree master | wc -l) = 5
+")
+
+(test-equal "overlapping gcrypt pushes lose nothing" '(0 0)
+  (let ((gcrypt (built git-remote-gcrypt-locking)))
+    (map (lambda (gap)
+           (let* ((dir (mkdtemp (string-append (or (getenv "TMPDIR") "/tmp")
+                                               "/gcrypt-XXXXXX")))
+                  (status (system* "sh" "-c" overlapping-pushes "sh"
+                                   dir gcrypt gap)))
+             (system* "rm" "-rf" dir)
+             (status:exit-val status)))
+         '("0.3" "1"))))
+
 (exit-with-results "packages-tools")
 ;; Tools tests:1 ends here

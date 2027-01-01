@@ -5,7 +5,9 @@
   #:use-module ((gnu packages bash) #:select (bash-minimal))
   #:use-module ((gnu packages compression) #:select (zlib))
   #:use-module ((gnu packages haskell-xyz) #:select (ghc-pandoc pandoc))
+  #:use-module ((gnu packages linux) #:select (util-linux))
   #:use-module ((gnu packages sqlite) #:select (sqlite))
+  #:use-module ((gnu packages version-control) #:select (git-remote-gcrypt))
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix gexp)
@@ -233,3 +235,48 @@ named as Beancount's commands, and its language server,
 @command{rledger-lsp}.")
     (license license:gpl3)))
 ;; Tools:3 ends here
+
+;; [[id:20261101T152257.988693][Tools:4]]
+;; Guix's git-remote-gcrypt, one process at a time in a repository.
+(define-public git-remote-gcrypt-locking
+  (package
+    (inherit git-remote-gcrypt)
+    (arguments
+     (list
+      #:modules '((guix build utils))
+      #:builder
+      #~(begin
+          (use-modules (guix build utils))
+          (let* ((bin (string-append #$output "/bin"))
+                 (program (string-append bin "/git-remote-gcrypt"))
+                 (flock #$(file-append util-linux "/bin/flock")))
+            (install-file #$(file-append (package-source git-remote-gcrypt)
+                                         "/git-remote-gcrypt")
+                          bin)
+            (substitute* program
+              ;; $GITCEPTION is a + for each level of gcrypt::gcrypt::...,
+              ;; whose processes run inside one another, each with its ref.
+              (("^Tempdir=" all)
+               (string-append "
+if Lockdir=$(git rev-parse --git-common-dir 2>/dev/null)
+then
+	Lock=$Lockdir/gcrypt$GITCEPTION.lock
+	exec 9>>\"$Lock\"
+	" flock " -n 9 || {
+		echo \"gcrypt: Waiting for another gcrypt process in this repository\" >&2
+		" flock " -w 900 9 || {
+			echo \"gcrypt: Gave up waiting for $Lock\" >&2
+			exit 1
+		}
+	}
+fi
+
+" all))
+              ;; In update_tree: a missing ref would read as an empty tree.
+              (("^\tlocal tab_=" all)
+               (string-append
+                "	git rev-parse -q --verify \"$1\" >/dev/null || return 1\n"
+                all)))))))
+    (properties '((hidden? . #t)))
+    (synopsis "Encrypted git remotes, safe from concurrent pushes")))
+;; Tools:4 ends here

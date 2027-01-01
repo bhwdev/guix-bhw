@@ -20,5 +20,5 @@
           (list font-iosevka-term-slab-narrow
                 cl-mcp-stdio
                 uv-with-libraries ty sqlite-vec pandoc-slim
-                rustledger)))
+                rustledger git-remote-gcrypt-locking)))
 ;; Manifest:1 ends here
